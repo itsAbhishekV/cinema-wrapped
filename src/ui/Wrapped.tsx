@@ -1,4 +1,3 @@
-import { Wordmark } from './Wordmark';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { personality } from '../lib/narrative';
 import { availableYears, computeStats, DEFAULT_RUNTIME, type ScopedFilm } from '../lib/stats';
@@ -58,7 +57,7 @@ export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart
     <>
       <nav className="bar" aria-label="Wrapped controls">
         <button type="button" className="brand" onClick={onRestart} title="Start over">
-          <Wordmark />
+          <span className="wordmark">Aftercredits</span>
         </button>
         <select value={String(scope)} onChange={(e) => onScope(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Year">
           {availableYears(lib).map((y) => <option key={y} value={y}>{y}</option>)}

@@ -1,9 +1,8 @@
-import markUrl from '../assets/wordmark.png';
 import { MONTHS, prettyDate } from '../lib/dates';
 import { plural, stars, type Personality } from '../lib/narrative';
 import type { ScopedFilm, Stats } from '../lib/stats';
 import { THEMES, type Slot } from './themes';
-import { FUNK, H, SERIF, W, loadFonts, loadImage, poster, text, type Ctx } from './canvas';
+import { FUNK, H, MARK, SERIF, W, loadFonts, loadImage, poster, text, type Ctx } from './canvas';
 
 export interface CardData { stats: Stats; persona: Personality; name: string }
 /** What the viewer changed in the studio: colours, which four films, and replacement artwork. */
@@ -12,7 +11,6 @@ export type Drawing = CardData & Choices;
 export interface Card { id: string; title: string; draw: (ctx: Ctx, d: Drawing) => Promise<void> }
 
 const M = 90;
-let mark: HTMLImageElement | null = null;
 const FULL = W - M * 2;
 
 export const siteLabel = () => {
@@ -22,20 +20,6 @@ export const siteLabel = () => {
   return !h || h === 'localhost' || /^[\d.]+$/.test(h) ? '' : location.host;
 };
 
-/** The wordmark, bottom right, tinted to the theme. */
-function signature(ctx: Ctx, image: HTMLImageElement | null, color: string) {
-  if (!image) return;
-  const tint = document.createElement('canvas');
-  tint.width = 260;
-  tint.height = Math.round((260 * image.height) / image.width);
-  const t = tint.getContext('2d')!;
-  t.drawImage(image, 0, 0, tint.width, tint.height);
-  t.globalCompositeOperation = 'source-in';
-  t.fillStyle = color;
-  t.fillRect(0, 0, tint.width, tint.height);
-  ctx.drawImage(tint, W - M - tint.width, 1722);
-}
-
 /** Ground, a one-line signature and the site. Content stays inside Instagram's safe area. */
 function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const look = (THEMES.find((t) => t.id === d.theme) ?? THEMES[0]).of(slot);
@@ -44,7 +28,7 @@ function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('Year in progress') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
   text(ctx, siteLabel(), M, 1724, { size: 28, color: look.ink, width: 600 });
-  signature(ctx, mark, look.ink);
+  text(ctx, 'Aftercredits', W - M, 1718, { size: 36, family: MARK, color: look.ink, align: 'right', width: 320 });
   return look;
 }
 
@@ -279,7 +263,6 @@ export function cardsFor(stats: Stats): Card[] {
 
 export async function renderCard(card: Card, data: Drawing): Promise<Blob> {
   await loadFonts();
-  mark ??= await loadImage(markUrl);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;

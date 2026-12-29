@@ -364,6 +364,7 @@ button.poster:hover { transform: translateY(-8px) rotate(-1.2deg); box-shadow: 0
 /* Dream Kudos, for the two big moments only. */
 .funk :is(.landing h1, .diagnosis h3) { font-family: 'Funk', var(--serif) !important; letter-spacing: 0 !important; line-height: 1.1; }
 
-.wordmark { display: inline-block; height: 1.15rem; aspect-ratio: 1235 / 144; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; vertical-align: middle; }
-.bar .brand .wordmark { height: 1rem; }
-@media (max-width: 400px) { .bar .brand .wordmark { height: .62rem; } }
+/* The logo: heavy, tight, not uppercased or tracked like the labels around it. */
+.wordmark { font: 400 1.35rem/1 'Archivo Black', sans-serif; letter-spacing: -.02em; text-transform: none; }
+.bar .brand .wordmark { font-size: 1.15rem; }
+@media (max-width: 400px) { .bar .brand .wordmark { font-size: .8rem; } }

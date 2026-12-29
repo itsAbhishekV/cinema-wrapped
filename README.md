@@ -58,4 +58,4 @@ Then build the site with `VITE_TMDB_PROXY=<worker URL>`. For local runs put `TMD
 - [TMDB](https://www.themoviedb.org) for posters and credits. This product uses the TMDB API but is not endorsed or certified by TMDB.
 - [Wikipedia](https://www.wikipedia.org) and [Wikidata](https://www.wikidata.org) for the no-key lookup
 - [Cloudflare Workers](https://workers.cloudflare.com) for the relay and [GitHub Pages](https://pages.github.com) for hosting
-- [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) for the type
+- [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) for the type

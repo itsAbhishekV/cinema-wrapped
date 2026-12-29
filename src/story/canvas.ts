@@ -3,13 +3,14 @@ export const H = 1920;
 export const SERIF = '"Bricolage Grotesque Variable", Georgia, serif';
 /** Only for the personality name; falls back to the headline face without the font. */
 export const FUNK = `Funk, ${SERIF}`;
+export const MARK = '"Archivo Black", sans-serif';
 export const SANS = '"Instrument Sans Variable", Helvetica, Arial, sans-serif';
 
 export type Ctx = CanvasRenderingContext2D;
 
 export async function loadFonts() {
   await Promise.all(
-    [`400 40px ${SERIF}`, `700 40px ${FUNK}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`].map((f) =>
+    [`400 40px ${SERIF}`, `700 40px ${FUNK}`, `400 40px ${MARK}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`].map((f) =>
       document.fonts.load(f, 'Ag1'),
     ),
   );
