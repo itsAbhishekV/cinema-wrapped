@@ -58,9 +58,9 @@ for (const [device, viewport] of [['desk', { width: 1440, height: 900 }], ['phon
     await page.keyboard.press('Escape');
   }
   await page.locator('nav .share').click();
-  await page.getByRole('button', { name: /Download all five/ }).and(page.locator(':enabled')).waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: /Download all/ }).and(page.locator(':enabled')).waitFor({ timeout: 60000 });
   await page.screenshot({ path: `${out}/${mode}-${device}-21-studio.png` });
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download all five/ }).click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download all/ }).click()]);
   const pack = `${out}/${mode}-${device}-pack.zip`;
   await dl.saveAs(pack);
   const { readFileSync } = await import('node:fs');

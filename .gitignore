@@ -11,3 +11,6 @@ shots
 worker/.dev.vars
 worker/.wrangler
 .backup-*
+
+# Personal-use font: never commit or deploy it
+src/fonts/local/

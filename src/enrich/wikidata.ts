@@ -1,6 +1,6 @@
 import type { Film, Meta, MetaMap, Person } from '../lib/types';
 import { canonicalGenres } from './genres';
-import { getJson, pool } from './http';
+import { getJson } from './http';
 import type { Provider } from './types';
 
 const WIKI = 'https://en.wikipedia.org/w/api.php';

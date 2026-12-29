@@ -51,3 +51,11 @@ npx wrangler deploy
 ```
 
 Then build the site with `VITE_TMDB_PROXY=<worker URL>`. For local runs put `TMDB_KEY=…` in `worker/.dev.vars` and run `npx wrangler dev`.
+
+## Thanks
+
+- [Letterboxd](https://letterboxd.com) for the data export this is built on
+- [TMDB](https://www.themoviedb.org) for posters and credits. This product uses the TMDB API but is not endorsed or certified by TMDB.
+- [Wikipedia](https://www.wikipedia.org) and [Wikidata](https://www.wikidata.org) for the no-key lookup
+- [Cloudflare Workers](https://workers.cloudflare.com) for the relay and [GitHub Pages](https://pages.github.com) for hosting
+- [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) for the type

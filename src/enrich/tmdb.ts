@@ -59,3 +59,13 @@ export function tmdbProvider(key: string): Provider {
     },
   };
 }
+
+/** Other posters for one film, as TMDB file paths. Only through this site's relay. */
+export async function posterChoices(name: string, year: number | null, signal?: AbortSignal): Promise<string[]> {
+  const get = (path: string, params: Record<string, string>) => getJson(`${TMDB_PROXY}${path}?${new URLSearchParams(params)}`, {}, signal);
+  const { results } = await get('/search/movie', year ? { query: name, year: String(year) } : { query: name });
+  const hit = results.find((r: any) => !year || Math.abs(Number(r.release_date?.slice(0, 4)) - year) <= 1);
+  if (!hit) return [];
+  const { posters } = await get(`/movie/${hit.id}/images`, { include_image_language: 'en,null,hi' });
+  return posters.slice(0, 12).map((p: any) => p.file_path);
+}

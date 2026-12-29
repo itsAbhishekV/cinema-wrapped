@@ -1,3 +1,4 @@
+import { hasFunk } from '../funk';
 import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 
@@ -83,7 +84,14 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
           </p>
         </div>
       </div>
-      <p className="legal">An independent fan project. Not affiliated with or endorsed by Letterboxd.</p>
+      <p className="legal">
+        Thanks to <a href="https://letterboxd.com">Letterboxd</a> for the export, <a href="https://www.themoviedb.org">TMDB</a>,{' '}
+        <a href="https://www.wikipedia.org">Wikipedia</a> and <a href="https://www.wikidata.org">Wikidata</a> for film details,{' '}
+        <a href="https://workers.cloudflare.com">Cloudflare</a> and <a href="https://pages.github.com">GitHub Pages</a> for hosting.
+        {hasFunk && ' Headlines set in Dream Kudos by Variatype.'}
+        <br />
+        An independent fan project. Not affiliated with or endorsed by Letterboxd. This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </p>
     </main>
   );
 }

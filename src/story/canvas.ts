@@ -1,15 +1,14 @@
 export const W = 1080;
 export const H = 1920;
-export const SERIF = '"Bricolage Grotesque Variable", Georgia, serif';
+export const SERIF = 'Funk, "Bricolage Grotesque Variable", Georgia, serif';
 export const SANS = '"Instrument Sans Variable", Helvetica, Arial, sans-serif';
-export const MONO = '"Instrument Sans Variable", ui-monospace, monospace';
 
 export type Ctx = CanvasRenderingContext2D;
 
 export async function loadFonts() {
   await Promise.all(
-    [`400 40px ${SERIF}`, `italic 400 40px ${SERIF}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`, `400 40px ${MONO}`].map((f) =>
-      document.fonts.load(f),
+    [`400 40px ${SERIF}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`].map((f) =>
+      document.fonts.load(f, 'Ag1'),
     ),
   );
 }
@@ -18,7 +17,6 @@ export interface TextStyle {
   size: number;
   family?: string;
   weight?: number;
-  italic?: boolean;
   color?: string;
   align?: CanvasTextAlign;
   tracking?: number;
@@ -107,40 +105,8 @@ export function poster(ctx: Ctx, img: HTMLImageElement | null, title: string, ye
     ctx.arc(x + w * ((hue(title) % 7) / 8 + 0.1), y + h * 0.3, w * 0.34, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    text(ctx, title, x + w * 0.08, y + h * 0.52, { size: w * 0.13, family: SERIF, italic: true, color: '#fff6e6', width: w * 0.84, maxLines: 3 });
-    text(ctx, String(year ?? ''), x + w * 0.08, y + h * 0.91, { size: w * 0.07, family: MONO, color: fg });
+    text(ctx, title, x + w * 0.08, y + h * 0.52, { size: w * 0.13, family: SERIF, color: '#fff6e6', width: w * 0.84, maxLines: 3 });
+    text(ctx, String(year ?? ''), x + w * 0.08, y + h * 0.91, { size: w * 0.07, color: fg });
   }
   ctx.restore();
-}
-
-export function grain(ctx: Ctx, amount = 0.09) {
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = 256;
-  const t = tile.getContext('2d')!;
-  const data = t.createImageData(256, 256);
-  for (let i = 0; i < data.data.length; i += 4) {
-    const v = Math.random() * 255;
-    data.data.set([v, v, v, 255], i);
-  }
-  t.putImageData(data, 0, 0);
-  ctx.save();
-  ctx.globalAlpha = amount;
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.fillStyle = ctx.createPattern(tile, 'repeat')!;
-  ctx.fillRect(0, 0, W, H);
-  ctx.restore();
-}
-
-export function sprockets(ctx: Ctx, x: number, color: string) {
-  ctx.fillStyle = color;
-  for (let y = 24; y < H; y += 64) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, 24, 34, 5);
-    ctx.fill();
-  }
-}
-
-export function rule(ctx: Ctx, y: number, color: string, x = 90, w = W - 180, h = 2) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
 }

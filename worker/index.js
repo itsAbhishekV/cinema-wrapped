@@ -1,9 +1,10 @@
 // Adds the TMDB key on the server so it never reaches the browser.
-// Only the three read-only calls the app makes are passed on.
+// Only the four read-only calls the app makes are passed on.
 const ROUTES = [
   [/^\/configuration$/, [], {}],
   [/^\/search\/movie$/, ['query', 'year'], { include_adult: 'false' }],
   [/^\/movie\/\d{1,9}$/, [], { append_to_response: 'credits' }],
+  [/^\/movie\/\d{1,9}\/images$/, ['include_image_language'], {}],
 ];
 
 export default {
