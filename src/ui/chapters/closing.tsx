@@ -35,7 +35,7 @@ export function Obsessions({ stats: s }: ChapterProps) {
 
   const max = Math.max(1, ...s.ratingCounts.map((r) => r.count));
   return (
-    <Chapter n={8} id="obsessions" tone="newsprint" title="Obsessions">
+    <Chapter n={8} id="obsessions" tone="newsprint" kicker="Your obsessions" title={<>Things we noticed. <em>Sorry.</em></>}>
       <ul className="clippings">
         {items.map((c, i) => (
           <li key={c.label}>
@@ -70,7 +70,7 @@ export function Soundtrack({ stats: s }: ChapterProps) {
   const t = s.timeline;
   if (!t.length)
     return (
-      <Chapter n={9} id="soundtrack" tone="midnight" title="Eras">
+      <Chapter n={9} id="soundtrack" tone="midnight" kicker="The soundtrack of your cinema" title="Silence.">
         <p className="empty">This needs dated diary entries with release years.</p>
       </Chapter>
     );
@@ -104,7 +104,7 @@ export function Soundtrack({ stats: s }: ChapterProps) {
   }
 
   return (
-    <Chapter n={9} id="soundtrack" tone="midnight" title="Eras">
+    <Chapter n={9} id="soundtrack" tone="midnight" kicker="The soundtrack of your cinema" title={<>A mixtape of <em>{s.decades.length > 1 ? `${s.decades.length} decades.` : 'one decade.'}</em></>}>
       <Reveal>
         <svg className="timeplot" viewBox="0 0 1000 510" role="img" aria-label="Each watch plotted by date watched and film release year">
           {Array.from({ length: Math.ceil((hi - lo) / step) + 1 }, (_, i) => lo + i * step).filter((v) => v <= hi).map((v) => (
@@ -122,7 +122,7 @@ export function Soundtrack({ stats: s }: ChapterProps) {
           <text x="60" y="505">{MONTHS[Number(t[0].date.slice(5, 7)) - 1].slice(0, 3)} {t[0].date.slice(0, 4)}</text>
           <text x="980" y="505" textAnchor="end">{MONTHS[Number(t.at(-1)!.date.slice(5, 7)) - 1].slice(0, 3)} {t.at(-1)!.date.slice(0, 4)}</text>
         </svg>
-        <p className="aside">Height is release year, left to right is when you watched. Bigger dots are higher ratings; gold is 4.5★ and up.</p>
+        <p className="aside">Height is release year, left to right is when you watched. Bigger dots are higher ratings; orange is 4.5★ and up.</p>
       </Reveal>
       <div className="eq" role="img" aria-label={s.decades.map((d) => `${d.name}: ${d.count}`).join(', ')}>
         {[...s.decades].sort((p, q) => p.name.localeCompare(q.name)).map((d) => (
@@ -166,6 +166,7 @@ export function Soundtrack({ stats: s }: ChapterProps) {
 export function Reviews({ stats: s }: ChapterProps) {
   const w = analyzeWriting(s.reviews);
   const films = new Map(s.films.map((f) => [f.key, f]));
+  const max = w.words[0]?.[1] ?? 1;
   const tics = [
     w.shouted > 0 && `${plural(w.shouted, 'word')} in ALL CAPS`,
     w.stretched > 0 && `${plural(w.stretched, 'word')} stretched for emphasisss`,
@@ -173,7 +174,7 @@ export function Reviews({ stats: s }: ChapterProps) {
     w.emoji.length > 0 && `emoji of choice: ${w.emoji.join(' ')}`,
   ].filter(Boolean);
   return (
-    <Chapter n={10} id="reviews" tone="rose" title="Your reviews">
+    <Chapter n={10} id="reviews" tone="rose" kicker="Your reviews & quotes" title={<>In your own <em>words.</em></>}>
       {!w.count ? (
         <p className="empty">No written reviews in this cut. Strong, silent type.</p>
       ) : (
@@ -206,15 +207,14 @@ export function Reviews({ stats: s }: ChapterProps) {
               <p>{w.longest.text}</p>
             </details>
           )}
-          <h4>Words you use</h4>
-          <ul className="words">
-            {w.words.slice(0, 12).map(([word, n]) => (
-              <li key={word}>
+          <h4>Your Letterboxd vocabulary</h4>
+          <p className="cloud">
+            {w.words.map(([word, n]) => (
+              <span key={word} style={{ fontSize: `${1 + (n / max) * 2.2}rem`, opacity: 0.55 + (n / max) * 0.45 }} title={`${n}×`}>
                 {word}
-                {n > 1 && <small>{n}</small>}
-              </li>
+              </span>
             ))}
-          </ul>
+          </p>
           <div className="columns two">
             <div>
               <h4>What you keep talking about</h4>
@@ -252,7 +252,7 @@ export function Verdict({ stats: s, persona, name, onShare, onReplay }: ChapterP
     ['Most active month', s.activeMonth?.name],
   ];
   return (
-    <Chapter n={11} id="verdict" tone="finale" title={<>Your {s.scope === 'all' ? 'life' : 'year'} wasn’t measured in hours. It was measured in frames.</>}>
+    <Chapter n={11} id="verdict" tone="finale" kicker="The final verdict" title={<>Your {s.scope === 'all' ? 'life' : 'year'} wasn’t measured in hours. <em>It was measured in frames.</em></>}>
       <Reveal className="verdict">
         {fav && <Poster film={fav} />}
         <dl>

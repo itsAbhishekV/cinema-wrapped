@@ -1,16 +1,18 @@
-import { MONTHS } from '../lib/dates';
+import { MONTHS, prettyDate } from '../lib/dates';
 import { plural, stars, type Personality } from '../lib/narrative';
 import type { ScopedFilm, Stats } from '../lib/stats';
-import { DISPLAY, H, W, cover, loadFonts, loadImage, poster, rule, text, type Ctx } from './canvas';
+import { H, SERIF, W, loadFonts, loadImage, poster, text, type Ctx } from './canvas';
 
 export interface CardData { stats: Stats; persona: Personality; name: string }
 export interface Card { id: string; title: string; draw: (ctx: Ctx, d: CardData) => Promise<void> }
 
-const INK = '#100d0b';
-const PAPER = '#ece4d6';
-const GOLD = '#d3a35f';
-const WINE = '#3b1418';
-const M = 80;
+const INK = '#0c0a09';
+const CREAM = '#efe6d2';
+const ORANGE = '#e4572e';
+const RED = '#9f1d20';
+const MUSTARD = '#e3a93b';
+const M = 90;
+const FULL = W - M * 2;
 
 export const siteLabel = () => {
   const configured = import.meta.env.VITE_SITE_URL as string | undefined;
@@ -19,34 +21,27 @@ export const siteLabel = () => {
   return !h || h === 'localhost' || /^[\d.]+$/.test(h) ? '' : location.host;
 };
 
-const fill = (ctx: Ctx, color: string) => {
-  ctx.fillStyle = color;
+/** Ground, a one-line signature and the site. Content stays inside Instagram's safe area. */
+function page(ctx: Ctx, d: CardData, ground: string, ink: string) {
+  ctx.fillStyle = ground;
   ctx.fillRect(0, 0, W, H);
-};
-
-const big = (ctx: Ctx, value: string, y: number, size: number, color: string, maxLines = 1) =>
-  text(ctx, value, M, y, { size, family: DISPLAY, weight: 350, color, width: W - M * 2, maxLines, leading: 1 });
-
-// Content stays inside y 150–1780 so Instagram's own chrome doesn't cover it.
-function frame(ctx: Ctx, d: CardData, label: string, color: string) {
-  text(ctx, label, M, 160, { size: 34, weight: 600, color, width: 640 });
-  text(ctx, d.stats.label, W - M, 160, { size: 34, weight: 600, color, align: 'right' });
-  rule(ctx, 215, color, M, W - M * 2, 1);
-  rule(ctx, 1720, color, M, W - M * 2, 1);
-  text(ctx, d.stats.partial ? d.stats.coverage : `${d.name}’s year in film`, M, 1742, { size: 28, color, width: 620 });
-  text(ctx, siteLabel() || 'Aftercredits', W - M, 1742, { size: 28, weight: 600, color, align: 'right', width: 280 });
+  const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('Year in progress') ? ' so far' : '');
+  text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: ink, width: FULL });
+  text(ctx, siteLabel() || 'Aftercredits', M, 1724, { size: 28, color: ink, width: FULL });
 }
+
+const head = (ctx: Ctx, value: string, y: number, size: number, color: string, maxLines = 1, x = M, width = FULL) =>
+  text(ctx, value, x, y, { size, family: SERIF, color, width, maxLines, leading: 0.98 });
 
 const images = (films: ScopedFilm[]) => Promise.all(films.map((f) => loadImage(f.meta?.poster)));
 
-/** Label and value pairs separated by rules. */
-function rows(ctx: Ctx, list: [string, string][], y: number, step: number, color: string) {
-  list.forEach(([k, v], i) => {
-    const top = y + i * step;
-    rule(ctx, top, color, M, W - M * 2, 1);
-    text(ctx, k, M, top + step * 0.32, { size: 30, color, width: 360 });
-    text(ctx, v, W - M, top + step * 0.18, { size: step * 0.54, family: DISPLAY, weight: 350, color, align: 'right', width: 540 });
-  });
+/** The viewer's own words, preferring what they wrote about their favourite. Never edited or cut. */
+function ownWords(s: Stats) {
+  const names = new Map(s.films.map((f) => [f.key, f]));
+  const fits = s.reviews.filter((r) => names.has(r.filmKey) && r.text.length >= 8 && r.text.length <= 110);
+  const rank = new Map(s.ranked.map((f, i) => [f.key, i]));
+  const best = [...fits].sort((a, b) => rank.get(a.filmKey)! - rank.get(b.filmKey)!)[0];
+  return best ? { quote: best.text.replace(/\s+/g, ' '), film: names.get(best.filmKey)! } : null;
 }
 
 const year: Card = {
@@ -56,31 +51,17 @@ const year: Card = {
     const s = d.stats;
     const fav = s.ranked[0];
     const [img] = await images(fav ? [fav] : []);
-    fill(ctx, INK);
-    if (img) {
-      cover(ctx, img, 0, 0, W, 1000);
-      const g = ctx.createLinearGradient(0, 0, 0, 1000);
-      g.addColorStop(0, 'rgba(10,10,10,.85)');
-      g.addColorStop(0.3, 'rgba(10,10,10,0)');
-      g.addColorStop(0.65, 'rgba(10,10,10,0)');
-      g.addColorStop(1, INK);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, 1001);
+    page(ctx, d, INK, CREAM);
+    head(ctx, String(s.totalFilms), 250, 420, ORANGE);
+    head(ctx, s.totalFilms === 1 ? 'film' : 'films', 660, 120, CREAM);
+    if (fav) {
+      poster(ctx, img, fav.name, fav.year, M, 870, 440, 660);
+      text(ctx, 'Favourite', 570, 1310, { size: 30, color: MUSTARD, width: 420 });
+      head(ctx, fav.name, 1356, 58, CREAM, 3, 570, 420);
     }
-    frame(ctx, d, `${d.name}’s cinema`, PAPER);
-    big(ctx, `${s.totalFilms} ${s.totalFilms === 1 ? 'film' : 'films'}`, img ? 880 : 420, 300, PAPER);
-    rows(
-      ctx,
-      [
-        ['Favourite film', fav?.name ?? '—'],
-        s.directors[0] ? ['Favourite director', s.directors[0].name] : ['Busiest month', s.activeMonth?.name ?? '—'],
-        ['Film type', d.persona.title],
-        ['Hours (estimate)', String(s.hours)],
-      ],
-      1190,
-      128,
-      PAPER,
-    );
+    if (s.activeMonth) {
+      text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, 1590, { size: 40, color: CREAM, width: FULL });
+    }
   },
 };
 
@@ -88,15 +69,16 @@ const personalityCard: Card = {
   id: 'personality',
   title: 'My Film Personality',
   async draw(ctx, d) {
-    fill(ctx, WINE);
-    frame(ctx, d, 'My film type', PAPER);
-    let y = big(ctx, d.persona.title, 340, 180, GOLD, 4);
-    y = text(ctx, d.persona.tagline, M, y + 60, { size: 52, color: PAPER, width: W - M * 2, maxLines: 4, leading: 1.3 });
-    const top = Math.max(y + 80, 1260);
-    d.persona.evidence.slice(0, 3).forEach((line, i) => {
-      rule(ctx, top + i * 145, 'rgba(236,228,214,.3)', M, W - M * 2, 1);
-      text(ctx, line, M, top + i * 145 + 32, { size: 36, color: PAPER, width: W - M * 2, maxLines: 2, leading: 1.25 });
-    });
+    page(ctx, d, ORANGE, INK);
+    let y = head(ctx, d.persona.title, 420, 170, INK, 4);
+    const why = d.persona.evidence[0];
+    if (why) y = text(ctx, why, M, y + 56, { size: 46, color: INK, width: FULL, maxLines: 3, leading: 1.3 });
+    const words = ownWords(d.stats);
+    if (words) {
+      const top = Math.max(y + 130, 1240);
+      const end = head(ctx, `“${words.quote}”`, top, 72, CREAM, 4);
+      text(ctx, `You, on ${words.film.name}`, M, end + 36, { size: 34, color: INK, width: FULL });
+    }
   },
 };
 
@@ -106,14 +88,13 @@ const topFour: Card = {
   async draw(ctx, d) {
     const films = d.stats.ranked.slice(0, 4);
     const imgs = await images(films);
-    fill(ctx, INK);
-    frame(ctx, d, 'My top four', PAPER);
+    page(ctx, d, CREAM, INK);
+    head(ctx, films.length === 4 ? 'Your top four' : 'Your top films', 260, 96, INK);
     films.forEach((f, i) => {
-      const x = M + (i % 2) * 468;
-      const y = 260 + Math.floor(i / 2) * 725;
-      poster(ctx, imgs[i], f.name, f.year, x, y, 452, 630);
-      text(ctx, f.name, x, y + 644, { size: 36, weight: 600, color: PAPER, width: 452 });
-      text(ctx, `${f.year ?? ''}   ${stars(f.score)}`, x, y + 688, { size: 26, color: '#a3a3a3', width: 452 });
+      const x = M + (i % 2) * 462;
+      const y = 420 + Math.floor(i / 2) * 646;
+      poster(ctx, imgs[i], f.name, f.year, x, y, 438, 580);
+      text(ctx, f.name, x, y + 592, { size: 32, color: INK, width: 438 });
     });
   },
 };
@@ -122,18 +103,15 @@ const directorsCard: Card = {
   id: 'directors',
   title: 'My Favourite Directors',
   async draw(ctx, d) {
-    const top = d.stats.directors.slice(0, 5);
-    const imgs = await images(top.map((t) => t.films[0]));
-    fill(ctx, INK);
-    frame(ctx, d, 'My directors', PAPER);
-    big(ctx, 'Directors', 290, 190, PAPER);
-    top.forEach((t, i) => {
-      const y = 590 + i * 222;
-      rule(ctx, y, 'rgba(236,228,214,.3)', M, W - M * 2, 1);
-      poster(ctx, imgs[i], t.films[0].name, t.films[0].year, M, y + 18, 124, 186);
-      text(ctx, t.name, 236, y + 46, { size: 68, family: DISPLAY, weight: 350, color: PAPER, width: W - M - 236 });
-      text(ctx, `${plural(t.count, 'film')}, average ${stars(t.avg)}`, 236, y + 144, { size: 30, color: PAPER, width: 700 });
-    });
+    const [top, ...rest] = d.stats.directors;
+    const films = top.films.slice(0, 3);
+    const imgs = await images(films);
+    page(ctx, d, RED, CREAM);
+    text(ctx, top.count > 1 ? 'You kept going back to' : 'A director you met', M, 340, { size: 40, color: CREAM, width: FULL });
+    const y = head(ctx, top.name, 420, 160, MUSTARD, 3);
+    text(ctx, `${plural(top.count, 'film')}${top.avg === null ? '' : `, ${stars(top.avg)} average`}`, M, y + 30, { size: 40, color: CREAM });
+    films.forEach((f, i) => poster(ctx, imgs[i], f.name, f.year, M + i * 306, 960, 288, 432));
+    rest.slice(0, 3).forEach((t, i) => head(ctx, t.name, 1470 + i * 74, 52, CREAM));
   },
 };
 
@@ -142,46 +120,53 @@ const monthsCard: Card = {
   title: 'My Cinema Calendar',
   async draw(ctx, d) {
     const s = d.stats;
-    fill(ctx, INK);
-    frame(ctx, d, 'Month by month', PAPER);
-    big(ctx, s.activeMonth?.name ?? 'Calendar', 290, 190, PAPER);
+    page(ctx, d, CREAM, INK);
+    text(ctx, 'Your loudest month', M, 340, { size: 40, color: INK });
+    head(ctx, s.activeMonth?.name ?? 'Not yet', 420, 160, RED);
     const max = Math.max(1, ...s.months.map((m) => m.count));
     s.months.forEach((m, i) => {
-      const y = 600 + i * 90;
-      text(ctx, MONTHS[i].slice(0, 3), M, y + 14, { size: 32, weight: 600, color: PAPER });
-      ctx.fillStyle = m.index === s.activeMonth?.index ? GOLD : PAPER;
-      ctx.fillRect(200, y, (m.count / max) * 690, 62);
-      text(ctx, m.covered ? String(m.count) : '–', W - M, y + 8, { size: 48, family: DISPLAY, weight: 350, color: PAPER, align: 'right' });
+      const x = M + i * 76;
+      const h = Math.max(6, (m.count / max) * 700);
+      ctx.fillStyle = m.index === s.activeMonth?.index ? RED : INK;
+      ctx.fillRect(x, 1500 - h, 60, h);
+      text(ctx, MONTHS[i][0], x + 30, 1524, { size: 30, color: INK, align: 'center' });
     });
   },
 };
 
-const statsCard: Card = {
-  id: 'stats',
+/** Four records that are particular to this viewer, most telling first. */
+export function moments(s: Stats): [string, string][] {
+  const low = [...s.ranked].reverse().find((f) => f.score !== null && f.score <= 2);
+  const again = s.mostRewatched[0];
+  const all: ([string, string] | false | undefined | null)[] = [
+    s.streak.length > 1 && [`${s.streak.length} days`, `in a row, from ${prettyDate(s.streak.from, false)}`],
+    low && [stars(low.score), `is what you gave ${low.name}`],
+    s.busiest && s.busiest.count > 1 && [`${s.busiest.count} films`, `on ${prettyDate(s.busiest.date, false)} alone`],
+    s.oldest && [String(s.oldest.year), `${s.oldest.name}, your oldest`],
+    again && [`${again.plays} times`, `you watched ${again.name}`],
+    s.gap.days >= 21 && [`${s.gap.days} days`, 'your longest break'],
+    s.hours > 0 && [`${s.hours} hours`, 'in the dark, roughly'],
+    s.avgRating !== null && [stars(s.avgRating), 'your average rating'],
+    [String(s.totalFilms), s.totalFilms === 1 ? 'film watched' : 'films watched'],
+  ];
+  return all.filter((x): x is [string, string] => !!x).slice(0, 4);
+}
+
+const momentsCard: Card = {
+  id: 'moments',
   title: 'My Cinema Statistics',
   async draw(ctx, d) {
-    const s = d.stats;
-    fill(ctx, INK);
-    frame(ctx, d, 'My numbers', PAPER);
-    const list: [string, string][] = [
-      ['Films', String(s.totalFilms)],
-      ['Diary entries', String(s.diaryEntries)],
-      ['Hours (estimate)', String(s.hours)],
-      ['Average rating', stars(s.avgRating)],
-      ['Rewatches', String(s.rewatches)],
-      ['Longest streak', plural(s.streak.length, 'day')],
-      ['Busiest day', s.busiest && s.busiest.count > 1 ? plural(s.busiest.count, 'film') : '—'],
-      ['Top decade', s.decades[0]?.name ?? '—'],
-      ['Top genre', s.genres[0]?.name ?? '—'],
-      ['Oldest film', String(s.oldest?.year ?? '—')],
-    ];
-    const shown = list.filter(([, v]) => v !== '—');
-    rows(ctx, shown, 270, Math.min(180, 1420 / shown.length), PAPER);
+    page(ctx, d, MUSTARD, INK);
+    moments(d.stats).forEach(([big, caption], i) => {
+      const y = 320 + i * 340;
+      head(ctx, big, y, 150, INK);
+      text(ctx, caption, M, y + 172, { size: 42, color: INK, width: FULL, maxLines: 2, leading: 1.25 });
+    });
   },
 };
 
 export function cardsFor(stats: Stats): Card[] {
-  return [year, personalityCard, topFour, stats.directors.length ? directorsCard : monthsCard, statsCard];
+  return [year, personalityCard, topFour, stats.directors.length ? directorsCard : monthsCard, momentsCard];
 }
 
 export async function renderCard(card: Card, data: CardData): Promise<Blob> {

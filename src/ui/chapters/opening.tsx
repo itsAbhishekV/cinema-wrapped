@@ -15,7 +15,7 @@ export function YearInCinema({ stats: s, name }: ChapterProps) {
     ['Countries', s.countries.length || null, 'of production'],
   ];
   return (
-    <Chapter n={1} id="year" tone="opening" note={s.coverage} title={<>{name}, {s.scope === 'all' ? 'all time' : s.label}</>}>
+    <Chapter n={1} id="year" tone="opening" kicker={s.coverage} title={<>{name}’s <em>{s.scope === 'all' ? 'life' : s.label}</em> in cinema</>}>
       {posters.length > 4 && (
         <div className="marquee" aria-hidden>
           <div>
@@ -58,7 +58,7 @@ export function Calendar({ stats: s, onOpen }: ChapterProps) {
     onOpen(f);
   };
   return (
-    <Chapter n={2} id="calendar" tone="paper" title="Month by month">
+    <Chapter n={2} id="calendar" tone="paper" kicker="Your cinema calendar" title={<>Twelve reels, <em>unevenly exposed.</em></>}>
       {!s.entries.length ? (
         <p className="empty">No dated diary entries here. Log films with a watch date and this fills up.</p>
       ) : (

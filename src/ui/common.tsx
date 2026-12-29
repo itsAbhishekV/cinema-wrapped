@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { prettyDate } from '../lib/dates';
 import { stars } from '../lib/narrative';
 import type { ScopedFilm } from '../lib/stats';
+import { ART, hue } from '../story/canvas';
 
 export function Counter({ value, decimals = 0 }: { value: number; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -36,15 +37,16 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   );
 }
 
-export function Chapter({ n, id, note, title, tone, children }: { n: number; id: string; note?: string; title: ReactNode; tone: string; children: ReactNode }) {
+export function Chapter({ n, id, kicker, title, tone, children }: { n: number; id: string; kicker: string; title: ReactNode; tone: string; children: ReactNode }) {
   return (
     <section className={`chapter tone-${tone}`} id={id} data-chapter={n} aria-labelledby={`${id}-h`}>
       <div className="wrap">
         <Reveal>
-          <header className="head">
-            <h2 id={`${id}-h`}>{title}</h2>
-            {note && <p className="note">{note}</p>}
-          </header>
+          <p className="kicker">
+            <span>Chapter {String(n).padStart(2, '0')}</span>
+            <span>{kicker}</span>
+          </p>
+          <h2 id={`${id}-h`}>{title}</h2>
         </Reveal>
         {children}
       </div>
@@ -55,12 +57,14 @@ export function Chapter({ n, id, note, title, tone, children }: { n: number; id:
 export function Poster({ film, onOpen, rank }: { film: ScopedFilm; onOpen?: (f: ScopedFilm) => void; rank?: number }) {
   const [broken, setBroken] = useState(false);
   const url = !broken ? film.meta?.poster : null;
+  const [bg, fg] = ART[hue(film.name) % ART.length];
   const body = (
     <>
       {url ? (
         <img src={url} alt="" loading="lazy" crossOrigin="anonymous" onError={() => setBroken(true)} />
       ) : (
-        <span className="poster-art">
+        <span className="poster-art" style={{ background: bg, color: fg }}>
+          <i style={{ left: `${(hue(film.name) % 7) * 10}%`, background: fg }} />
           <b>{film.name}</b>
           <small>{film.year}</small>
         </span>

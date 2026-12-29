@@ -1,0 +1,12 @@
+name = "aftercredits-tmdb"
+main = "index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://itsabhishekv.github.io,http://localhost:4317"
+
+# Per visitor IP. One film costs up to three requests.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 600, period = 60 }

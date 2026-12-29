@@ -20,7 +20,7 @@ Set `VITE_SITE_URL=yourdomain.com` when building to print your address on story 
 | `src/lib/zip.ts`, `csv.ts`, `normalize.ts` | Read and clean the export |
 | `src/lib/stats.ts`, `writing.ts` | Statistics |
 | `src/lib/narrative.ts` | Personality, director takes, post-credits line |
-| `src/enrich/` | Optional metadata (Wikipedia + Wikidata, or TMDB with the visitor's key) |
+| `src/enrich/` | Optional metadata (Wikipedia + Wikidata, or TMDB through the relay in `worker/` or with the visitor's key) |
 | `src/ui/` | Screens and chapters |
 | `src/story/` | Canvas story cards |
 | `src/demo/` | Fictional sample viewer (`npx vitest run --dir scripts` regenerates its metadata) |
@@ -39,3 +39,15 @@ The ZIP is parsed in the browser. Only if the visitor opts in, film titles and y
 Browser tests: `npm run preview -- --port 4317`, then `node scripts/e2e.mjs <outDir> demo|tricky|real [zip]`.
 
 Not affiliated with Letterboxd. TMDB's terms apply if you use that option.
+
+## TMDB relay
+
+`worker/` is a Cloudflare Worker that keeps the TMDB key off the client.
+
+```sh
+cd worker
+npx wrangler secret put TMDB_KEY
+npx wrangler deploy
+```
+
+Then build the site with `VITE_TMDB_PROXY=<worker URL>`. For local runs put `TMDB_KEY=…` in `worker/.dev.vars` and run `npx wrangler dev`.

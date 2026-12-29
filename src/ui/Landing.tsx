@@ -20,18 +20,18 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
         take(e.dataTransfer.files);
       }}
     >
+      <div className="beam" aria-hidden />
       <header className="brandbar">
         <span>AFTERCREDITS</span>
-        <span>For your Letterboxd year</span>
+        <span>A private screening</span>
       </header>
 
       <motion.div className="hero" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
         <h1>
-          One year.
+          Your year.
           <br />
-          Countless frames.
+          <em>In film.</em>
         </h1>
-        <p className="sub">A personality shaped by cinema. Your year in film, decoded.</p>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -60,7 +60,7 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
 
       <div className="howto">
         <div>
-          <h2>How to get your export</h2>
+          <h2>Export</h2>
           <ol>
             <li>
               On letterboxd.com, open <b>Settings → Data</b> (

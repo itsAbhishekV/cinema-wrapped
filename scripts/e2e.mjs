@@ -30,10 +30,10 @@ for (const [device, viewport] of [['desk', { width: 1440, height: 900 }], ['phon
       name = 'letterboxd-test-2026-12-01-00-00-utc.zip';
     }
     await page.locator('input[type=file]').setInputFiles(buffer ? { name, mimeType: 'application/zip', buffer } : zipPath);
-    await page.getByText('Pick a year').waitFor();
+    await page.getByText('Which cut').waitFor();
     await page.screenshot({ path: `${out}/${mode}-${device}-01-setup.png` });
     if (mode === 'real') await page.getByText('No, keep it offline').click();
-    await page.getByRole('button', { name: /^Start/ }).click();
+    await page.getByRole('button', { name: /Roll film/ }).click();
   }
   await page.locator('#verdict').waitFor({ timeout: 240000 });
   if (mode === 'tricky') {

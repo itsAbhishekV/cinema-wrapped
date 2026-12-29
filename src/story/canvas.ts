@@ -1,13 +1,16 @@
 export const W = 1080;
 export const H = 1920;
-export const DISPLAY = '"Fraunces Variable", Georgia, serif';
+export const SERIF = '"Bricolage Grotesque Variable", Georgia, serif';
 export const SANS = '"Instrument Sans Variable", Helvetica, Arial, sans-serif';
+export const MONO = '"Instrument Sans Variable", ui-monospace, monospace';
 
 export type Ctx = CanvasRenderingContext2D;
 
 export async function loadFonts() {
   await Promise.all(
-    [`350 40px ${DISPLAY}`, `400 40px ${SANS}`, `600 40px ${SANS}`].map((f) => document.fonts.load(f)),
+    [`400 40px ${SERIF}`, `italic 400 40px ${SERIF}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`, `400 40px ${MONO}`].map((f) =>
+      document.fonts.load(f),
+    ),
   );
 }
 
@@ -22,7 +25,8 @@ export interface TextStyle {
 }
 
 export function setFont(ctx: Ctx, s: TextStyle, size = s.size) {
-  ctx.font = `${s.italic ? 'italic ' : ''}${s.weight ?? 400} ${size}px ${s.family ?? SANS}`;
+  const weight = s.family === SERIF ? 700 : (s.weight ?? 400);
+  ctx.font = `${weight} ${size}px ${s.family ?? SANS}`;
   ctx.letterSpacing = `${s.tracking ?? 0}px`;
 }
 
@@ -80,7 +84,13 @@ export function cover(ctx: Ctx, img: CanvasImageSource & { width: number; height
   ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
 }
 
-/** Poster image, or a plain type-only card when there is no artwork. */
+export const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)!) >>> 0, 7);
+export const ART = [
+  ['#7c2d12', '#f4a261'], ['#14342b', '#d8c99b'], ['#3b0d11', '#e4572e'], ['#1d2d44', '#f0c987'],
+  ['#4a4e2a', '#efe6d2'], ['#5b1a3a', '#f2b5a7'], ['#20160f', '#d9a441'], ['#0f3d46', '#f26b3a'],
+];
+
+/** Poster image, or a typographic one-sheet when there is no artwork. */
 export function poster(ctx: Ctx, img: HTMLImageElement | null, title: string, year: number | null, x: number, y: number, w: number, h: number) {
   ctx.save();
   ctx.beginPath();
@@ -88,14 +98,46 @@ export function poster(ctx: Ctx, img: HTMLImageElement | null, title: string, ye
   ctx.clip();
   if (img) cover(ctx, img, x, y, w, h);
   else {
-    ctx.fillStyle = '#2a211d';
+    const [bg, fg] = ART[hue(title) % ART.length];
+    ctx.fillStyle = bg;
     ctx.fillRect(x, y, w, h);
-    if (w > 200) {
-      text(ctx, title, x + w * 0.07, y + h * 0.42, { size: w * 0.15, family: DISPLAY, weight: 350, color: '#ffffff', width: w * 0.86, maxLines: 4, leading: 1.05 });
-      text(ctx, String(year ?? ''), x + w * 0.07, y + h * 0.9, { size: w * 0.075, color: '#a3a3a3' });
-    }
+    ctx.fillStyle = fg;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.arc(x + w * ((hue(title) % 7) / 8 + 0.1), y + h * 0.3, w * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    text(ctx, title, x + w * 0.08, y + h * 0.52, { size: w * 0.13, family: SERIF, italic: true, color: '#fff6e6', width: w * 0.84, maxLines: 3 });
+    text(ctx, String(year ?? ''), x + w * 0.08, y + h * 0.91, { size: w * 0.07, family: MONO, color: fg });
   }
   ctx.restore();
+}
+
+export function grain(ctx: Ctx, amount = 0.09) {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const t = tile.getContext('2d')!;
+  const data = t.createImageData(256, 256);
+  for (let i = 0; i < data.data.length; i += 4) {
+    const v = Math.random() * 255;
+    data.data.set([v, v, v, 255], i);
+  }
+  t.putImageData(data, 0, 0);
+  ctx.save();
+  ctx.globalAlpha = amount;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat')!;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+export function sprockets(ctx: Ctx, x: number, color: string) {
+  ctx.fillStyle = color;
+  for (let y = 24; y < H; y += 64) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, 24, 34, 5);
+    ctx.fill();
+  }
 }
 
 export function rule(ctx: Ctx, y: number, color: string, x = 90, w = W - 180, h = 2) {

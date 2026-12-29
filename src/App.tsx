@@ -118,6 +118,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <div className="grain" aria-hidden />
       {stage === 'landing' && <Landing onFile={open} onDemo={demo} error={error} />}
       {stage === 'loading' && <Leader {...status} onSkip={enriching ? () => abort.current?.abort() : undefined} />}
       {stage === 'setup' && lib && <Setup lib={lib} initial={scope} onStart={start} onBack={restart} />}

@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "jszip": "^3.10.2",
     "motion": "^15.0.3",

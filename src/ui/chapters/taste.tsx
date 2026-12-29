@@ -19,8 +19,9 @@ export function Locked({ what, onEnrich }: { what: string; onEnrich: () => void 
 
 export function PersonalityChapter({ persona: p }: ChapterProps) {
   return (
-    <Chapter n={3} id="personality" tone="orange" title="Your type">
+    <Chapter n={3} id="personality" tone="orange" kicker="Your film personality" title="We ran the tests.">
       <Reveal className="diagnosis">
+        <span className="emoji" aria-hidden>{p.emoji}</span>
         <h3>{p.title}</h3>
         <p className="tagline">{p.tagline}</p>
       </Reveal>
@@ -28,6 +29,7 @@ export function PersonalityChapter({ persona: p }: ChapterProps) {
         {p.evidence.map((line, i) => (
           <li key={i}>
             <Reveal delay={i * 0.12}>
+              <span>Exhibit {'ABCD'[i]}</span>
               <p>{line}</p>
             </Reveal>
           </li>
@@ -42,7 +44,7 @@ export function Directors({ stats: s, onOpen, onEnrich }: ChapterProps) {
   const take = directorTake(s);
   const [active, setActive] = useState<Tally | null>(null);
   return (
-    <Chapter n={4} id="directors" tone="oxblood" title="Directors">
+    <Chapter n={4} id="directors" tone="oxblood" kicker="Your directors’ club" title={<>Who really <em>ran</em> your {s.scope === 'all' ? 'life' : 'year'}?</>}>
       {!take ? (
         <Locked what="director credits" onEnrich={onEnrich} />
       ) : (
@@ -122,10 +124,10 @@ export function Directors({ stats: s, onOpen, onEnrich }: ChapterProps) {
 }
 
 export function TopFilms({ stats: s, onOpen }: ChapterProps) {
-  const top = s.ranked.filter((f) => f.score !== null).slice(0, 9);
+  const top = s.ranked.filter((f) => f.score !== null).slice(0, 10);
   const loved = s.ranked.filter((f) => f.liked || f.favorite).filter((f) => f.score !== null && f.score >= 4.5);
   return (
-    <Chapter n={5} id="films" tone="black" title="Top films">
+    <Chapter n={5} id="films" tone="black" kicker="Your top films" title={<>The ones you’d <em>defend at dinner.</em></>}>
       {!top.length ? (
         <p className="empty">Nothing rated in this cut, so there’s no ranking to make.</p>
       ) : (

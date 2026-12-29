@@ -5,3 +5,9 @@ dist
 shots
 .backup-v1
 .backup-v2
+.backup-v3
+.backup-v6
+.env*
+worker/.dev.vars
+worker/.wrangler
+.backup-*

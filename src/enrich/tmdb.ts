@@ -3,13 +3,17 @@ import { getJson, pool } from './http';
 import type { Provider } from './types';
 
 const API = 'https://api.themoviedb.org/3';
+/** This site's relay, which holds the key server-side. Empty means visitors bring their own. */
+export const TMDB_PROXY: string = (import.meta.env.VITE_TMDB_PROXY ?? '').trim().replace(/\/$/, '');
 const GENRES: Record<string, string> = { 'Science Fiction': 'Sci-Fi', Music: 'Musical' };
 
-/** Optional. Uses the visitor's own TMDB key (v3 key or v4 read token), kept in memory only. */
+/** Optional. Goes through the relay, or uses the visitor's own key (v3 or v4), kept in memory only. */
 export function tmdbProvider(key: string): Provider {
   const bearer = key.length > 40;
   const call = (path: string, params: Record<string, string>, signal?: AbortSignal) =>
-    getJson(
+    TMDB_PROXY
+      ? getJson(`${TMDB_PROXY}${path}?${new URLSearchParams(params)}`, {}, signal)
+      : getJson(
       `${API}${path}?${new URLSearchParams(bearer ? params : { ...params, api_key: key })}`,
       bearer ? { headers: { Authorization: `Bearer ${key}` } } : {},
       signal,
@@ -18,7 +22,7 @@ export function tmdbProvider(key: string): Provider {
     id: 'tmdb',
     async lookup(films, { onProgress, signal }) {
       await call('/configuration', {}, signal).catch(() => {
-        throw new Error('TMDB didn’t accept that key. Check it, or switch to Wikipedia.');
+        throw new Error(TMDB_PROXY ? 'TMDB is unavailable right now. Try Wikipedia instead.' : 'TMDB didn’t accept that key. Check it, or switch to Wikipedia.');
       });
       const meta: MetaMap = {};
       let done = 0;

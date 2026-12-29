@@ -1,34 +1,44 @@
 import { useState } from 'react';
 import { plural, stars } from '../../lib/narrative';
 import type { Tally } from '../../lib/stats';
+import { hue } from '../../story/canvas';
 import { Chapter, Modal, Poster, Reveal } from '../common';
 import { Locked } from './taste';
 import type { ChapterProps } from './types';
 
+const PALETTE = ['#b3261e', '#e4572e', '#e3a93b', '#1f5c4d', '#2f4b7c', '#7a3b69', '#6b6f2a', '#8a5a36', '#3d3a36', '#c9776a'];
 const COMMON = ['Drama', 'Comedy', 'Thriller', 'Crime', 'Action', 'Horror', 'Romance', 'Sci-Fi', 'Animation', 'Documentary', 'Western', 'War', 'Musical', 'Fantasy', 'Mystery'];
 
 export function Genres({ stats: s, onEnrich, onOpen }: ChapterProps) {
   const [active, setActive] = useState<Tally | null>(null);
   const g = s.genres;
+  const total = g.reduce((n, x) => n + x.count, 0);
   const best = g.filter((x) => x.rated >= 3).sort((a, b) => b.avg! - a.avg!).slice(0, 4);
   const absent = COMMON.filter((c) => !g.some((x) => x.name === c));
   return (
-    <Chapter n={6} id="genres" tone="bone" title="Genres">
+    <Chapter n={6} id="genres" tone="bone" kicker="Your genre DNA" title={<>Sequenced, <em>with concerns.</em></>}>
       {!g.length ? (
         <Locked what="genres" onEnrich={onEnrich} />
       ) : (
         <>
-          <ol className="bars">
-            {g.slice(0, 9).map((x) => (
-              <li key={x.name}>
-                <button type="button" onClick={() => setActive(x)}>
-                  <b>{x.name}</b>
-                  <i style={{ width: `${(x.count / g[0].count) * 100}%` }} />
-                  <span>{x.count}</span>
-                </button>
-              </li>
+          <Reveal>
+            <div className="orbs">
+              {g.slice(0, 9).map((x, i) => {
+                const size = 0.42 + 0.58 * Math.sqrt(x.count / g[0].count);
+                return (
+                  <button key={x.name} type="button" style={{ ['--s' as string]: size, background: PALETTE[i % PALETTE.length] }} onClick={() => setActive(x)}>
+                    <b>{x.name}</b>
+                    <small>{x.count}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </Reveal>
+          <div className="stock" role="img" aria-label={g.map((x) => `${x.name} ${Math.round((x.count / total) * 100)}%`).join(', ')}>
+            {g.map((x, i) => (
+              <span key={x.name} style={{ flexGrow: x.count, background: PALETTE[i % PALETTE.length] }} title={`${x.name}: ${x.count}`} />
             ))}
-          </ol>
+          </div>
           <p className="aside">Films usually carry several genres, so counts add up to more than your film total.</p>
           <div className="columns">
             <div>
@@ -81,7 +91,7 @@ export function Passport({ stats: s, onEnrich, onOpen }: ChapterProps) {
   const once = c.filter((x) => x.count === 1).flatMap((x) => x.films.map((f) => ({ f, country: x.name })));
   const surprise = once.filter((x) => x.f.score !== null).sort((a, b) => b.f.score! - a.f.score!)[0];
   return (
-    <Chapter n={7} id="passport" tone="forest" title="Countries">
+    <Chapter n={7} id="passport" tone="forest" kicker="International cinema passport" title={<>No visa. <em>Just subtitles.</em></>}>
       {!c.length ? (
         <Locked what="countries of production" onEnrich={onEnrich} />
       ) : (
@@ -105,13 +115,16 @@ export function Passport({ stats: s, onEnrich, onOpen }: ChapterProps) {
               </p>
             )}
           </Reveal>
-          <ul className="countries">
-            {c.map((x) => (
+          <ul className="stamps">
+            {c.map((x, i) => (
               <li key={x.name}>
-                <button type="button" onClick={() => setActive(x)}>
-                  <b>{x.name}</b>
-                  <span>{x.count}</span>
-                </button>
+                <Reveal delay={(i % 6) * 0.05}>
+                  <button type="button" className={`stamp s${hue(x.name) % 4}`} style={{ rotate: `${(hue(x.name) % 15) - 7}deg` }} onClick={() => setActive(x)}>
+                    <small>Admitted</small>
+                    <b>{x.name}</b>
+                    <span>× {x.count}</span>
+                  </button>
+                </Reveal>
               </li>
             ))}
           </ul>
