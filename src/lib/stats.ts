@@ -225,9 +225,9 @@ export function computeStats(lib: Library, meta: MetaMap, scope: Scope) {
   const asOfYear = yearOf(lib.asOf);
   const coverage =
     scope === 'all'
-      ? `Everything through ${prettyDate(lib.asOf)}`
+      ? `Everything up to ${prettyDate(lib.asOf)}`
       : scope === asOfYear && !lib.asOf.endsWith('12-31')
-        ? `Year in progress · through ${prettyDate(lib.asOf)}`
+        ? `So far, up to ${prettyDate(lib.asOf, false)}`
         : first && yearOf(first) === scope && monthOf(first) > 0
           ? `Diary starts ${prettyDate(first)}`
           : 'The full calendar year';

@@ -25,7 +25,7 @@ function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const look = (THEMES.find((t) => t.id === d.theme) ?? THEMES[0]).of(slot);
   ctx.fillStyle = look.ground;
   ctx.fillRect(0, 0, W, H);
-  const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('Year in progress') ? ' so far' : '');
+  const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('So far') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
   text(ctx, siteLabel(), M, 1724, { size: 28, color: look.ink, width: 600 });
   text(ctx, 'Aftercredits', W - M, 1718, { size: 36, family: MARK, color: look.ink, align: 'right', width: 320 });

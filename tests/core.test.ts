@@ -79,7 +79,7 @@ describe('parsing', () => {
     const s = computeStats(lib, {}, 2026);
     expect(s.streak).toMatchObject({ length: 3, from: '2026-01-01', to: '2026-01-03' });
     expect(s.gap.days).toBe(17);
-    expect(s.coverage).toMatch(/in progress/);
+    expect(s.coverage).toMatch(/^So far, up to /);
   });
 });
 
