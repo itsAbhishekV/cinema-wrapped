@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { directorTake, plural, stars } from '../../lib/narrative';
 import type { Tally } from '../../lib/stats';
-import { Chapter, Modal, Poster, Reveal } from '../common';
+import { Chapter, Modal, Poster, Reveal, Rise } from '../common';
 import type { ChapterProps } from './types';
 
 export function Locked({ what, onEnrich }: { what: string; onEnrich: () => void }) {
@@ -22,13 +22,15 @@ export function PersonalityChapter({ persona: p }: ChapterProps) {
     <Chapter n={3} id="personality" tone="orange" kicker="Your film personality" title="We ran the tests.">
       <Reveal className="diagnosis">
         <span className="emoji" aria-hidden>{p.emoji}</span>
-        <h3>{p.title}</h3>
+        <h3>
+          <Rise delay={0.15}>{p.title}</Rise>
+        </h3>
         <p className="tagline">{p.tagline}</p>
       </Reveal>
       <ol className="evidence">
         {p.evidence.map((line, i) => (
           <li key={i}>
-            <Reveal delay={i * 0.12}>
+            <Reveal as="stamp" delay={0.2 + i * 0.3}>
               <span>Exhibit {'ABCD'[i]}</span>
               <p>{line}</p>
             </Reveal>

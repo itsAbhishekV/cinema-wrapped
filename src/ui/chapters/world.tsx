@@ -118,7 +118,7 @@ export function Passport({ stats: s, onEnrich, onOpen }: ChapterProps) {
           <ul className="stamps">
             {c.map((x, i) => (
               <li key={x.name}>
-                <Reveal delay={(i % 6) * 0.05}>
+                <Reveal as="stamp" delay={(i % 6) * 0.09}>
                   <button type="button" className={`stamp s${hue(x.name) % 4}`} style={{ rotate: `${(hue(x.name) % 15) - 7}deg` }} onClick={() => setActive(x)}>
                     <small>Admitted</small>
                     <b>{x.name}</b>

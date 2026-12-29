@@ -23,31 +23,67 @@ export function Counter({ value, decimals = 0 }: { value: number; decimals?: num
   );
 }
 
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** Text rises out of a slot, like a title card. Give it a parent that can be watched: clipped elements can't be. */
+export function Rise({ children, delay = 0, show }: { children: ReactNode; delay?: number; show?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
+  const still = useReducedMotion();
+  const on = still || (show ?? seen);
   return (
+    <span ref={ref} className="rise">
+      <motion.span
+        initial={still ? false : { y: '105%', clipPath: 'inset(-30% -10% 105% -10%)' }}
+        animate={on ? { y: '0%', clipPath: 'inset(-30% -10% -40% -10%)' } : undefined}
+        transition={{ duration: 0.9, delay, ease: EASE }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+const MOVES = {
+  fade: { from: { opacity: 0 }, to: { opacity: 1 }, duration: 0.45 },
+  wipe: { from: { clipPath: 'inset(0% 100% 0% 0%)' }, to: { clipPath: 'inset(-5% -5% -5% 0%)' }, duration: 0.75 },
+  stamp: { from: { opacity: 0, scale: 1.6 }, to: { opacity: 1, scale: 1 }, duration: 0.25 },
+};
+
+export function Reveal({ children, delay = 0, className, as = 'fade' }: { children: ReactNode; delay?: number; className?: string; as?: keyof typeof MOVES }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -8% 0px' });
+  const still = useReducedMotion();
+  const move = MOVES[as];
+  // A wipe starts fully clipped, so an unclipped wrapper has to be watched instead.
+  const wrapped = as === 'wipe';
+  const body = (
     <motion.div
+      ref={wrapped ? undefined : ref}
       className={className}
-      initial={{ opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={still ? false : move.from}
+      animate={still || seen ? move.to : undefined}
+      transition={{ duration: move.duration, delay, ease: as === 'stamp' ? 'easeIn' : EASE }}
     >
       {children}
     </motion.div>
   );
+  return wrapped ? <div ref={ref}>{body}</div> : body;
 }
 
 export function Chapter({ n, id, kicker, title, tone, children }: { n: number; id: string; kicker: string; title: ReactNode; tone: string; children: ReactNode }) {
   return (
     <section className={`chapter tone-${tone}`} id={id} data-chapter={n} aria-labelledby={`${id}-h`}>
       <div className="wrap">
-        <Reveal>
+        <Reveal as="wipe">
           <p className="kicker">
             <span>Chapter {String(n).padStart(2, '0')}</span>
             <span>{kicker}</span>
           </p>
-          <h2 id={`${id}-h`}>{title}</h2>
         </Reveal>
+        <h2 id={`${id}-h`}>
+          <Rise>{title}</Rise>
+        </h2>
         {children}
       </div>
     </section>

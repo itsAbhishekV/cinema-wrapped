@@ -1,5 +1,5 @@
+import { Rise } from './common';
 import { hasFunk } from '../funk';
-import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 
 export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; onDemo: () => void; error: string | null }) {
@@ -26,11 +26,12 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
         <span className="wordmark">Aftercredits</span>
       </header>
 
-      <motion.div className="hero" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
+      <div className="hero">
         <h1>
-          Your year.
-          <br />
-          <em>In film.</em>
+          <Rise>Your year.</Rise>
+          <em>
+            <Rise delay={0.18}>In film.</Rise>
+          </em>
         </h1>
         {error && (
           <p className="error" role="alert">
@@ -56,7 +57,7 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
             e.target.value = '';
           }}
         />
-      </motion.div>
+      </div>
 
       <div className="howto">
         <div>
