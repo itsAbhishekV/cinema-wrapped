@@ -223,9 +223,8 @@ export function computeStats(lib: Library, meta: MetaMap, scope: Scope) {
   const reviews = lib.reviews.filter((r) => scope === 'all' || (r.date && yearOf(r.date) === scope));
 
   const asOfYear = yearOf(lib.asOf);
-  const coverage = lib.recent
-    ? 'Recent entries only'
-    : scope === 'all'
+  const coverage =
+    scope === 'all'
       ? `Everything up to ${prettyDate(lib.asOf)}`
       : scope === asOfYear && !lib.asOf.endsWith('12-31')
         ? `So far, up to ${prettyDate(lib.asOf, false)}`
@@ -235,7 +234,6 @@ export function computeStats(lib: Library, meta: MetaMap, scope: Scope) {
 
   return {
     scope,
-    recent: !!lib.recent,
     label: scope === 'all' ? 'All time' : String(scope),
     coverage,
     partial: scope !== 'all' && coverage !== 'The full calendar year',

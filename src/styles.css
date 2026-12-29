@@ -380,12 +380,3 @@ button.poster:hover { transform: translateY(-8px) rotate(-1.2deg); box-shadow: 0
 .sends { opacity: .7; font-size: .9rem; }
 .sends { margin-top: 20px; }
 @media (max-width: 360px) { .bar .brand .wordmark { display: none; } }
-
-.by-name { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 24px; max-width: 440px; }
-.by-name div { display: flex; gap: 8px; }
-.by-name input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 1px solid #efe6d255; border-radius: 99px; padding: 10px 18px; }
-.by-name small { opacity: .65; }
-
-.latest { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
-.latest .poster { width: 100%; }
-.latest small { display: block; margin-top: 6px; }

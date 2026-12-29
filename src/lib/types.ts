@@ -38,8 +38,6 @@ export interface Library {
   asOf: string;
   warnings: string[];
   isDemo?: boolean;
-  /** Built from the RSS feed, so only the latest entries are here. */
-  recent?: boolean;
 }
 
 export interface Person { name: string; gender: 'male' | 'female' | null }
