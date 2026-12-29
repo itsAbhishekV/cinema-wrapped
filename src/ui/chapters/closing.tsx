@@ -249,10 +249,10 @@ export function Verdict({ stats: s, persona, name, onShare, onReplay }: ChapterP
     ['Favourite film', fav?.name],
     ['Favourite genre', s.genres[0]?.name],
     ['Film personality', persona.title],
-    ['Most active month', s.activeMonth?.name],
+    ['Most active month', s.recent ? undefined : s.activeMonth?.name],
   ];
   return (
-    <Chapter n={11} id="verdict" tone="finale" kicker="The final verdict" title={<>Your {s.scope === 'all' ? 'life' : 'year'} wasn’t measured in hours. <em>It was measured in frames.</em></>}>
+    <Chapter n={11} id="verdict" tone="finale" kicker="The final verdict" title={s.recent ? <>That was only the trailer. <em>Upload your export for the feature.</em></> : <>Your {s.scope === 'all' ? 'life' : 'year'} wasn’t measured in hours. <em>It was measured in frames.</em></>}>
       <Reveal className="verdict">
         {fav && <Poster film={fav} />}
         <dl>

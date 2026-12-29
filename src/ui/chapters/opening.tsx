@@ -17,7 +17,7 @@ export function YearInCinema({ stats: s, name }: ChapterProps) {
     ['Countries', s.countries.length || null, 'of production'],
   ];
   return (
-    <Chapter n={1} id="year" tone="opening" kicker={s.coverage} title={<>{name}’s <em>{s.scope === 'all' ? 'life' : s.label}</em> in cinema</>}>
+    <Chapter n={1} id="year" tone="opening" kicker={s.recent ? `Your last ${plural(s.diaryEntries, 'diary entry', 'diary entries')}` : s.coverage} title={s.recent ? <>{name}’s <em>recent</em> watches</> : <>{name}’s <em>{s.scope === 'all' ? 'life' : s.label}</em> in cinema</>}>
       {posters.length > 4 && (
         <div className="marquee" aria-hidden>
           <div>
@@ -72,6 +72,23 @@ export function Calendar({ stats: s, onOpen }: ChapterProps) {
     setOpen(null);
     onOpen(f);
   };
+  // A dozen months of blanks would be misleading for a handful of recent entries.
+  if (s.recent)
+    return (
+      <Chapter n={2} id="calendar" tone="paper" kicker="Your latest watches" title={<>Fresh off <em>the reel.</em></>}>
+        <ol className="latest">
+          {[...s.entries].reverse().map((e, i) => {
+            const film = s.films.find((f) => f.key === e.filmKey)!;
+            return (
+              <li key={i}>
+                <Poster film={film} onOpen={onOpen} />
+                <small>{prettyDate(e.date, false)}</small>
+              </li>
+            );
+          })}
+        </ol>
+      </Chapter>
+    );
   return (
     <Chapter n={2} id="calendar" tone="paper" kicker="Your cinema calendar" title={<>Twelve reels, <em>unevenly exposed.</em></>}>
       {!s.entries.length ? (

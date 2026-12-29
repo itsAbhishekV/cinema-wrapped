@@ -20,7 +20,11 @@ function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const look = (THEMES.find((t) => t.id === d.theme) ?? THEMES[0]).of(slot);
   ctx.fillStyle = look.ground;
   ctx.fillRect(0, 0, W, H);
-  const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('So far') ? ' so far' : '');
+  const when = d.stats.recent
+    ? `last ${d.stats.diaryEntries} watches`
+    : d.stats.scope === 'all'
+      ? 'all time'
+      : d.stats.label + (d.stats.coverage.startsWith('So far') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
   text(ctx, 'Aftercredits', M, 1802, { size: 30, family: MARK, color: look.ink, width: 260 });
   text(ctx, `Get yours at ${siteLabel()}`, W - M, 1807, { size: 24, color: look.ink, align: 'right', width: 620 });
@@ -91,7 +95,7 @@ const year: Card = {
       head(ctx, fav.name, 1346, 58, c.ink, 3, 570, 420);
     }
     const directors = s.directors.filter((t) => t.count > 1).slice(0, 3);
-    if (s.activeMonth) {
+    if (s.activeMonth && !s.recent) {
       text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, directors.length ? 1572 : 1590, { size: 40, color: c.ink, width: FULL });
     }
     if (directors.length) {
@@ -258,7 +262,9 @@ const momentsCard: Card = {
 };
 
 export function cardsFor(stats: Stats): Card[] {
-  return [year, personalityCard, topFour, stats.directors.length ? directorsCard : monthsCard, momentsCard, tasteCard];
+  const fourth = stats.directors.length ? [directorsCard] : stats.recent ? [] : [monthsCard];
+  const first = stats.recent ? { ...year, title: 'My Recent Watches' } : year;
+  return [first, personalityCard, topFour, ...fourth, momentsCard, tasteCard];
 }
 
 export async function renderCard(card: Card, data: Drawing): Promise<Blob> {

@@ -61,10 +61,12 @@ export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart
         <button type="button" className="brand" onClick={onRestart} title="Start over">
           <span className="wordmark">Aftercredits</span>
         </button>
-        <select value={String(scope)} onChange={(e) => onScope(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Year">
-          {availableYears(lib).map((y) => <option key={y} value={y}>{y}</option>)}
-          <option value="all">All time</option>
-        </select>
+        {!lib.recent && (
+          <select value={String(scope)} onChange={(e) => onScope(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Year">
+            {availableYears(lib).map((y) => <option key={y} value={y}>{y}</option>)}
+            <option value="all">All time</option>
+          </select>
+        )}
         <button type="button" onClick={() => setAbout(true)} aria-label="How this is calculated">?</button>
         <button type="button" className="share" onClick={() => setStudio(true)}>Share</button>
         <div className="progress" aria-hidden><i style={{ width: `${(active / IDS.length) * 100}%` }} /></div>
@@ -79,9 +81,9 @@ export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart
         ))}
       </ol>
       <main className="wrapped">
-        {(lib.isDemo || notice) && (
+        {(lib.isDemo || lib.recent || notice) && (
           <p className="notice" role="status">
-            {lib.isDemo ? <>Sample screening with a fictional viewer. <button type="button" className="link" onClick={onRestart}>Use my own export</button></> : notice}
+            {lib.isDemo ? <>Sample screening with a fictional viewer. <button type="button" className="link" onClick={onRestart}>Use my own export</button></> : lib.recent ? <>Quick preview from your last {lib.entries.length} diary entries. <button type="button" className="link" onClick={onRestart}>Upload your export for the full year</button></> : notice}
           </p>
         )}
         <YearInCinema {...props} />

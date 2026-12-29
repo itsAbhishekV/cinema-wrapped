@@ -2,7 +2,8 @@ import { Rise } from './common';
 import { hasFunk } from '../funk';
 import { useRef, useState } from 'react';
 
-export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; onDemo: () => void; error: string | null }) {
+export function Landing({ onFile, onUsername, onDemo, error }: { onFile: (f: File) => void; onUsername: (name: string) => void; onDemo: () => void; error: string | null }) {
+  const [username, setUsername] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const take = (files: FileList | null) => files?.[0] && onFile(files[0]);
@@ -47,6 +48,24 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
             No export yet? Watch a sample
           </button>
         </div>
+        <form
+          className="by-name"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // Accept a pasted profile link as well as a bare name.
+            const name = username.trim().replace(/^.*letterboxd\.com\//i, '').replace(/^@|\/.*$/g, '');
+            if (name) onUsername(name);
+          }}
+        >
+          <label htmlFor="lb-name">Or a quick preview from your username</label>
+          <div>
+            <input id="lb-name" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Letterboxd username" autoCapitalize="off" autoComplete="off" spellCheck={false} />
+            <button type="submit" className="ghost" disabled={!username.trim()}>
+              Preview
+            </button>
+          </div>
+          <small>Only your latest diary entries, around 10. Public profiles only, read through this site’s relay.</small>
+        </form>
         <input
           ref={input}
           type="file"

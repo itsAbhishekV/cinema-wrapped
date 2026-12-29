@@ -1,5 +1,5 @@
 // Adds the TMDB key on the server so it never reaches the browser.
-// Only the four read-only calls the app makes are passed on.
+// Only the four read-only TMDB calls the app makes, plus a member's public Letterboxd feed.
 const ROUTES = [
   [/^\/configuration$/, [], {}],
   [/^\/search\/movie$/, ['query', 'year'], { include_adult: 'false' }],
@@ -16,11 +16,18 @@ export default {
     if (request.method !== 'GET') return reply('Method not allowed', 405);
 
     const url = new URL(request.url);
+    const feed = /^\/rss\/([A-Za-z0-9_]{1,40})$/.exec(url.pathname);
     const route = ROUTES.find(([path]) => path.test(url.pathname));
-    if (!route) return reply('Not found', 404);
+    if (!route && !feed) return reply('Not found', 404);
 
     const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' });
     if (!success) return reply('Too many requests', 429, { 'Retry-After': '30' });
+
+    if (feed) {
+      const res = await fetch(`https://letterboxd.com/${feed[1].toLowerCase()}/rss/`, { headers: { 'User-Agent': 'Aftercredits' } }).catch(() => undefined);
+      if (!res) return reply('Letterboxd unreachable', 502);
+      return reply(res.body, res.status, { 'Content-Type': 'application/xml' });
+    }
 
     const [, allowed, fixed] = route;
     const params = new URLSearchParams(fixed);

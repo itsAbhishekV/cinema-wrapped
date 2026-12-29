@@ -46,7 +46,7 @@ export function Directors({ stats: s, onOpen, onEnrich }: ChapterProps) {
   const take = directorTake(s);
   const [active, setActive] = useState<Tally | null>(null);
   return (
-    <Chapter n={4} id="directors" tone="oxblood" kicker="Your directors’ club" title={<>Who really <em>ran</em> your {s.scope === 'all' ? 'life' : 'year'}?</>}>
+    <Chapter n={4} id="directors" tone="oxblood" kicker="Your directors’ club" title={<>Who really <em>ran</em> your {s.recent ? 'recent watches' : s.scope === 'all' ? 'life' : 'year'}?</>}>
       {!take ? (
         <Locked what="director credits" onEnrich={onEnrich} />
       ) : (
