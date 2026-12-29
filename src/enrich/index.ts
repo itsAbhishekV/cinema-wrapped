@@ -2,7 +2,6 @@ import type { Film, MetaMap } from '../lib/types';
 import type { EnrichOptions, Provider } from './types';
 
 export { tmdbProvider } from './tmdb';
-export { wikidataProvider } from './wikidata';
 
 const CACHE = 'aftercredits.meta.v1.';
 

@@ -20,9 +20,10 @@ interface Props {
   onScope: (s: Scope) => void;
   onEnrich: () => void;
   onRestart: () => void;
+  onBack: () => void;
 }
 
-export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart }: Props) {
+export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart, onBack }: Props) {
   const stats = useMemo(() => computeStats(lib, meta, scope), [lib, meta, scope]);
   const persona = useMemo(() => personality(stats), [stats]);
   const [active, setActive] = useState(1);
@@ -56,6 +57,7 @@ export function Wrapped({ lib, meta, scope, notice, onScope, onEnrich, onRestart
   return (
     <>
       <nav className="bar" aria-label="Wrapped controls">
+        <button type="button" onClick={onBack} aria-label="Back" title="Back">←</button>
         <button type="button" className="brand" onClick={onRestart} title="Start over">
           <span className="wordmark">Aftercredits</span>
         </button>

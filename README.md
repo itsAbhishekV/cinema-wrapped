@@ -20,7 +20,7 @@ Set `VITE_SITE_URL=yourdomain.com` when building to print your address on story 
 | `src/lib/zip.ts`, `csv.ts`, `normalize.ts` | Read and clean the export |
 | `src/lib/stats.ts`, `writing.ts` | Statistics |
 | `src/lib/narrative.ts` | Personality, director takes, post-credits line |
-| `src/enrich/` | Optional metadata (Wikipedia + Wikidata, or TMDB through the relay in `worker/` or with the visitor's key) |
+| `src/enrich/` | Optional metadata from TMDB, through the relay in `worker/` (the Wikidata module only builds the sample) |
 | `src/ui/` | Screens and chapters |
 | `src/story/` | Canvas story cards |
 | `src/demo/` | Fictional sample viewer (`npx vitest run --dir scripts` regenerates its metadata) |
@@ -34,7 +34,7 @@ Set `VITE_SITE_URL=yourdomain.com` when building to print your address on story 
 
 ## Privacy
 
-The ZIP is parsed in the browser. Only if the visitor opts in, film titles and years are sent to Wikipedia/Wikidata or TMDB, and results are cached in `localStorage`.
+The ZIP is parsed in the browser. Film titles and years are sent to TMDB for posters and credits, and results are cached in `localStorage`.
 
 Browser tests: `npm run preview -- --port 4317`, then `node scripts/e2e.mjs <outDir> demo|tricky|real [zip]`.
 
@@ -56,6 +56,6 @@ Then build the site with `VITE_TMDB_PROXY=<worker URL>`. For local runs put `TMD
 
 - [Letterboxd](https://letterboxd.com) for the data export this is built on
 - [TMDB](https://www.themoviedb.org) for posters and credits. This product uses the TMDB API but is not endorsed or certified by TMDB.
-- [Wikipedia](https://www.wikipedia.org) and [Wikidata](https://www.wikidata.org) for the no-key lookup
+- [Wikipedia](https://www.wikipedia.org) and [Wikidata](https://www.wikidata.org) for the sample screening’s film data
 - [Cloudflare Workers](https://workers.cloudflare.com) for the relay and [GitHub Pages](https://pages.github.com) for hosting
 - [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) for the type

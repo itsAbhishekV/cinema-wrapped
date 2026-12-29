@@ -376,3 +376,7 @@ button.poster:hover { transform: translateY(-8px) rotate(-1.2deg); box-shadow: 0
 .top-directors li { border-top: 1px solid #efe6d233; padding-top: 12px; }
 .top-directors b { display: block; font: 700 clamp(1.4rem, 3vw, 2rem)/1.15 var(--serif); }
 .top-directors small { opacity: .7; }
+
+.sends { opacity: .7; font-size: .9rem; }
+.sends { margin-top: 20px; }
+@media (max-width: 360px) { .bar .brand .wordmark { display: none; } }

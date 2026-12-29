@@ -79,14 +79,13 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
         <div>
           <h2>Privacy</h2>
           <p>
-            Your export is read inside this browser tab. Ratings, dates and reviews are never uploaded. No login, no API key. Posters and credits are optional, and
-            only film titles and years are sent to look them up.
+            Your export is read inside this browser tab. Ratings, dates and reviews are never uploaded. No login, no API key. Only film titles and years are sent out, to fetch posters and credits from TMDB.
           </p>
         </div>
       </div>
       <p className="legal">
         Thanks to <a href="https://letterboxd.com">Letterboxd</a> for the export, <a href="https://www.themoviedb.org">TMDB</a>,{' '}
-        <a href="https://www.wikipedia.org">Wikipedia</a> and <a href="https://www.wikidata.org">Wikidata</a> for film details,{' '}
+        <a href="https://www.wikipedia.org">Wikipedia</a> and <a href="https://www.wikidata.org">Wikidata</a> for the sample,{' '}
         <a href="https://workers.cloudflare.com">Cloudflare</a> and <a href="https://pages.github.com">GitHub Pages</a> for hosting.
         {hasFunk && ' Dream Kudos by Variatype.'}
         <br />

@@ -32,13 +32,12 @@ for (const [device, viewport] of [['desk', { width: 1440, height: 900 }], ['phon
     await page.locator('input[type=file]').setInputFiles(buffer ? { name, mimeType: 'application/zip', buffer } : zipPath);
     await page.getByText('Which cut').waitFor();
     await page.screenshot({ path: `${out}/${mode}-${device}-01-setup.png` });
-    if (mode === 'real') await page.getByText('No, keep it offline').click();
     await page.getByRole('button', { name: /Roll film/ }).click();
   }
   await page.locator('#verdict').waitFor({ timeout: 240000 });
   if (mode === 'tricky') {
     console.log('notice:', await page.locator('.notice').textContent().catch(() => 'none (all matched)'));
-    console.log('directors:', await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('aftercredits.meta.v1.wikidata') || '{}')).map(([k, v]) => `${k} -> ${v.directors} ${v.runtime} ${v.countries} poster:${!!v.poster}`)));
+    console.log('directors:', await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('aftercredits.meta.v1.tmdb') || '{}')).map(([k, v]) => `${k} -> ${v.directors} ${v.runtime} ${v.countries} poster:${!!v.poster}`)));
   }
 
   const ids = ['year', 'calendar', 'personality', 'directors', 'films', 'genres', 'passport', 'obsessions', 'soundtrack', 'reviews', 'verdict'];

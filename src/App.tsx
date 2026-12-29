@@ -2,14 +2,14 @@ import { MotionConfig } from 'motion/react';
 import { useRef, useState } from 'react';
 import demoMeta from './demo/meta.json';
 import { demoFiles } from './demo/sample';
-import { enrich, tmdbProvider, wikidataProvider } from './enrich';
+import { enrich, tmdbProvider } from './enrich';
 import { yearOf } from './lib/dates';
 import { buildLibrary } from './lib/normalize';
 import { availableYears } from './lib/stats';
 import type { Library, MetaMap, Scope } from './lib/types';
 import { ExportError, extractExport } from './lib/zip';
 import { Landing } from './ui/Landing';
-import { Leader, Setup, type Source } from './ui/Screening';
+import { Leader, Setup } from './ui/Screening';
 import { Wrapped } from './ui/Wrapped';
 
 type Stage = 'landing' | 'loading' | 'setup' | 'wrapped';
@@ -63,20 +63,18 @@ export function App() {
     }
   }
 
-  async function start(next: Scope, source: Source) {
+  async function start(next: Scope) {
     if (!lib) return;
     setScope(next);
     setNotice(null);
-    if (source.kind === 'none') return go('wrapped');
     const controller = new AbortController();
     abort.current = controller;
     setEnriching(true);
     setStatus({ message: 'Calling the archive…', progress: null });
     go('loading');
     try {
-      const provider = source.kind === 'tmdb' ? tmdbProvider(source.key) : wikidataProvider;
       const films = Object.values(lib.films);
-      const result = await enrich(films, provider, {
+      const result = await enrich(films, tmdbProvider, {
         signal: controller.signal,
         onProgress: (done, total, label) => setStatus({ message: `${label}…`, progress: total ? done / total : null }),
       });
@@ -90,7 +88,7 @@ export function App() {
     } catch (e) {
       if (!controller.signal.aborted) {
         console.error(e);
-        setNotice(source.kind === 'tmdb' && e instanceof Error ? e.message : 'Couldn’t reach the film archive, so this screening uses your export only.');
+        setNotice(e instanceof Error ? e.message : 'Couldn’t reach TMDB, so this screening uses your export only.');
       }
     }
     setEnriching(false);
@@ -135,6 +133,7 @@ export function App() {
           }}
           onEnrich={() => go('setup')}
           onRestart={restart}
+          onBack={lib.isDemo ? restart : () => go('setup')}
         />
       )}
     </MotionConfig>
