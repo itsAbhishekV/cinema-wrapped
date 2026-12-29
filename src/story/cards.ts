@@ -22,8 +22,8 @@ function page(ctx: Ctx, d: Drawing, slot: Slot) {
   ctx.fillRect(0, 0, W, H);
   const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('So far') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
-  text(ctx, 'Aftercredits', M, 1774, { size: 40, family: MARK, color: look.ink });
-  text(ctx, `Get yours at ${siteLabel()}`, M, 1832, { size: 30, color: look.ink, width: FULL });
+  text(ctx, 'Aftercredits', M, 1802, { size: 30, family: MARK, color: look.ink, width: 260 });
+  text(ctx, `Get yours at ${siteLabel()}`, W - M, 1807, { size: 24, color: look.ink, align: 'right', width: 620 });
   return look;
 }
 
