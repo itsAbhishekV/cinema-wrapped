@@ -7,6 +7,8 @@ import type { ChapterProps } from './types';
 
 export function YearInCinema({ stats: s, name }: ChapterProps) {
   const posters = s.ranked.filter((f) => f.meta?.poster).slice(0, 14);
+  // One film each is not a ranking, so only repeat directors count.
+  const directors = s.directors.filter((d) => d.count > 1).slice(0, 3);
   const cells: [string, number | null, string, number?][] = [
     ['Diary entries', s.diaryEntries, plural(s.rewatches, 'rewatch', 'rewatches')],
     ['Hours of cinema', s.hours, s.timedShare >= 0.995 ? 'from listed runtimes' : s.timedShare > 0 ? `estimate · ${Math.round(s.timedShare * 100)}% real runtimes` : 'estimate · 110 min per film'],
@@ -45,6 +47,19 @@ export function YearInCinema({ stats: s, name }: ChapterProps) {
             ),
         )}
       </dl>
+      {directors.length > 0 && (
+        <Reveal className="top-directors">
+          <h3>Top directors</h3>
+          <ol>
+            {directors.map((d) => (
+              <li key={d.name}>
+                <b>{d.name}</b>
+                <small>{plural(d.count, 'film')}</small>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      )}
       {s.totalFilms < 8 && <p className="aside">A short reel so far. Every number here is real, there just aren’t many of them yet.</p>}
     </Chapter>
   );

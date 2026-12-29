@@ -87,16 +87,21 @@ const year: Card = {
     if (s.hours) figures.push([String(s.hours), 'hours, roughly']);
     if (fives) figures.push([String(fives), fives === 1 ? 'five-star film' : 'five-star films']);
     figures.forEach(([big, small], i) => {
-      head(ctx, big, 870 + i * 130, 66, c.ink, 1, 570, 420);
-      text(ctx, small, 570, 942 + i * 130, { size: 28, color: c.ink, width: 420 });
+      head(ctx, big, 830 + i * 130, 66, c.ink, 1, 570, 420);
+      text(ctx, small, 570, 902 + i * 130, { size: 28, color: c.ink, width: 420 });
     });
     if (fav) {
-      poster(ctx, img, fav.name, fav.year, M, 870, 440, 660);
-      text(ctx, 'Favourite', 570, 1310, { size: 30, color: c.pop, width: 420 });
-      head(ctx, fav.name, 1356, 58, c.ink, 3, 570, 420);
+      poster(ctx, img, fav.name, fav.year, M, 830, 440, 660);
+      text(ctx, 'Favourite', 570, 1270, { size: 30, color: c.pop, width: 420 });
+      head(ctx, fav.name, 1316, 58, c.ink, 3, 570, 420);
     }
+    const directors = s.directors.filter((t) => t.count > 1).slice(0, 3);
     if (s.activeMonth) {
-      text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, 1590, { size: 40, color: c.ink, width: FULL });
+      text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, directors.length ? 1530 : 1590, { size: 40, color: c.ink, width: FULL });
+    }
+    if (directors.length) {
+      text(ctx, 'Top directors', M, 1606, { size: 26, color: c.pop, width: FULL });
+      text(ctx, directors.map((t) => t.name).join(', '), M, 1642, { size: 36, family: SERIF, color: c.ink, width: FULL });
     }
   },
 };
