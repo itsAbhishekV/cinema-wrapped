@@ -60,7 +60,7 @@ export function demoFiles(): Record<string, string> {
     if (liked) likes.set(name, line([date, name, year, uri(name)]));
   });
   return {
-    'profile.csv': `Username,Given Name,Favorite Films\nsample_cinephile,Sam,"${uri('Chungking Express')}, ${uri('Aftersun')}"`,
+    'profile.csv': `Username,Given Name,Favorite Films\nsample_cinephile,Abhishek,"${uri('Chungking Express')}, ${uri('Aftersun')}"`,
     'diary.csv': diary.join('\n'),
     'reviews.csv': reviews.join('\n'),
     'watched.csv': ['Date,Name,Year,Letterboxd URI', ...watched.values()].join('\n'),
