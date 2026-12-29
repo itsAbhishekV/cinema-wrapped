@@ -13,22 +13,17 @@ export interface Card { id: string; title: string; draw: (ctx: Ctx, d: Drawing) 
 const M = 90;
 const FULL = W - M * 2;
 
-export const siteLabel = () => {
-  const configured = import.meta.env.VITE_SITE_URL as string | undefined;
-  if (configured) return configured.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const h = location.hostname;
-  return !h || h === 'localhost' || /^[\d.]+$/.test(h) ? '' : location.host;
-};
+export const siteLabel = () => ((import.meta.env.VITE_SITE_URL as string | undefined) || 'https://itsabhishekv.github.io/cinema-wrapped/').replace(/^https?:\/\//, '').replace(/\/$/, '');
 
-/** Ground, a one-line signature and the site. Content stays inside Instagram's safe area. */
+/** Ground, the viewer's name, then the wordmark and where to get your own. */
 function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const look = (THEMES.find((t) => t.id === d.theme) ?? THEMES[0]).of(slot);
   ctx.fillStyle = look.ground;
   ctx.fillRect(0, 0, W, H);
   const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('So far') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
-  text(ctx, siteLabel(), M, 1724, { size: 28, color: look.ink, width: 600 });
-  text(ctx, 'Aftercredits', W - M, 1718, { size: 36, family: MARK, color: look.ink, align: 'right', width: 320 });
+  text(ctx, 'Aftercredits', M, 1774, { size: 40, family: MARK, color: look.ink });
+  text(ctx, `Get yours at ${siteLabel()}`, M, 1832, { size: 30, color: look.ink, width: FULL });
   return look;
 }
 
@@ -87,21 +82,21 @@ const year: Card = {
     if (s.hours) figures.push([String(s.hours), 'hours, roughly']);
     if (fives) figures.push([String(fives), fives === 1 ? 'five-star film' : 'five-star films']);
     figures.forEach(([big, small], i) => {
-      head(ctx, big, 830 + i * 130, 66, c.ink, 1, 570, 420);
-      text(ctx, small, 570, 902 + i * 130, { size: 28, color: c.ink, width: 420 });
+      head(ctx, big, 860 + i * 130, 66, c.ink, 1, 570, 420);
+      text(ctx, small, 570, 932 + i * 130, { size: 28, color: c.ink, width: 420 });
     });
     if (fav) {
-      poster(ctx, img, fav.name, fav.year, M, 830, 440, 660);
-      text(ctx, 'Favourite', 570, 1270, { size: 30, color: c.pop, width: 420 });
-      head(ctx, fav.name, 1316, 58, c.ink, 3, 570, 420);
+      poster(ctx, img, fav.name, fav.year, M, 860, 440, 660);
+      text(ctx, 'Favourite', 570, 1300, { size: 30, color: c.pop, width: 420 });
+      head(ctx, fav.name, 1346, 58, c.ink, 3, 570, 420);
     }
     const directors = s.directors.filter((t) => t.count > 1).slice(0, 3);
     if (s.activeMonth) {
-      text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, directors.length ? 1530 : 1590, { size: 40, color: c.ink, width: FULL });
+      text(ctx, `${s.activeMonth.name} was your month, with ${s.activeMonth.count}.`, M, directors.length ? 1572 : 1590, { size: 40, color: c.ink, width: FULL });
     }
     if (directors.length) {
-      text(ctx, 'Top directors', M, 1606, { size: 26, color: c.pop, width: FULL });
-      text(ctx, directors.map((t) => t.name).join(', '), M, 1642, { size: 36, family: SERIF, color: c.ink, width: FULL });
+      text(ctx, 'Top directors', M, 1652, { size: 26, color: c.pop, width: FULL });
+      text(ctx, directors.map((t) => t.name).join(', '), M, 1688, { size: 36, family: SERIF, color: c.ink, width: FULL });
     }
   },
 };
