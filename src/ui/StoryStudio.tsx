@@ -100,6 +100,18 @@ export default function StoryStudio({ data, onClose }: { data: CardData; onClose
   const file = blob && new File([blob], fileName(current), { type: 'image/png' });
   const canShare = !!file && !!navigator.canShare?.({ files: [file] });
 
+  // Websites can't open Instagram's story editor themselves; the phone's share sheet is the way in.
+  const [hint, setHint] = useState<string | null>(null);
+  const shareToStory = () => {
+    if (canShare) {
+      setHint('Pick Instagram, then Story.');
+      navigator.share({ files: [file!] }).catch(() => {});
+    } else {
+      save(blob, fileName(current));
+      setHint('This browser can’t share to Instagram, so the image was downloaded. Add it to your story from your phone.');
+    }
+  };
+
   const downloadPack = async () => {
     const zip = new JSZip();
     cards.forEach((c, i) => zip.file(fileName(i), blobs[c.id]));
@@ -190,14 +202,15 @@ export default function StoryStudio({ data, onClose }: { data: CardData; onClose
               )}
             </fieldset>
           )}
-          <button type="button" className="solid" disabled={!ready} onClick={() => save(blob, fileName(current))}>Download story</button>
-          {canShare && (
-            <button type="button" className="ghost" onClick={() => navigator.share({ files: [file!] }).catch(() => {})}>
-              Share or save to Photos
-            </button>
-          )}
+          <button type="button" className="solid" disabled={!ready} onClick={shareToStory}>
+            Share to Instagram Story
+          </button>
+          {hint && <p role="status">{hint}</p>}
+          <button type="button" className="ghost" disabled={!ready} onClick={() => save(blob, fileName(current))}>
+            Download story
+          </button>
           <button type="button" className="ghost" disabled={!ready} onClick={downloadPack}>Download all (.zip)</button>
-          <p>Nothing is posted for you. Upload the image from your camera roll or downloads.</p>
+          <p>Nothing is posted for you. You choose where the image goes.</p>
         </div>
       </div>
     </Modal>
