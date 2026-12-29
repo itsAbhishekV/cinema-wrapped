@@ -1,0 +1,7 @@
+node_modules
+dist
+*.zip
+.env*
+shots
+.backup-v1
+.backup-v2
