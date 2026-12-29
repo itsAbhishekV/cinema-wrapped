@@ -24,7 +24,6 @@ export function Landing({ onFile, onDemo, error }: { onFile: (f: File) => void; 
       <div className="beam" aria-hidden />
       <header className="brandbar">
         <span className="wordmark">Aftercredits</span>
-        <span>A private screening</span>
       </header>
 
       <motion.div className="hero" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}>
