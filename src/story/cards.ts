@@ -117,6 +117,51 @@ const personalityCard: Card = {
   },
 };
 
+const ICON = 30;
+
+/** Five stars filled to the rating, so half stars read at a glance. Returns the x after the row. */
+function starRow(ctx: Ctx, score: number, x: number, y: number, color: string) {
+  const star = (left: number) => {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? ICON * 0.22 : ICON * 0.52;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      ctx.lineTo(left + ICON / 2 + r * Math.cos(a), y + ICON * 0.52 + r * Math.sin(a));
+    }
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.fillStyle = color;
+  for (let i = 0; i < 5; i++) {
+    const left = x + i * (ICON + 4);
+    ctx.globalAlpha = 0.22;
+    star(left);
+    ctx.fill();
+    const fill = Math.min(1, Math.max(0, score - i));
+    if (!fill) continue;
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.rect(left, y - 4, ICON * fill, ICON + 8);
+    ctx.clip();
+    star(left);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  return x + 5 * (ICON + 4) - 4;
+}
+
+function heart(ctx: Ctx, x: number, y: number, color: string) {
+  const s = ICON;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x + s / 2, y + s * 0.95);
+  ctx.bezierCurveTo(x - s * 0.3, y + s * 0.45, x + s * 0.08, y - s * 0.12, x + s / 2, y + s * 0.28);
+  ctx.bezierCurveTo(x + s * 0.92, y - s * 0.12, x + s * 1.3, y + s * 0.45, x + s / 2, y + s * 0.95);
+  ctx.fill();
+}
+
 const topFour: Card = {
   id: 'top4',
   title: 'My Top 4 Films',
@@ -127,12 +172,16 @@ const topFour: Card = {
     head(ctx, films.length === 4 ? 'Your top four' : 'Your top films', 250, 96, c.ink);
     films.forEach((f, i) => {
       const x = M + (i % 2) * 462;
-      const y = 390 + Math.floor(i / 2) * 650;
-      poster(ctx, imgs[i], f.name, f.year, x, y, 438, 558);
-      text(ctx, f.name, x, y + 568, { size: 32, color: c.ink, width: 438 });
+      const y = 375 + Math.floor(i / 2) * 705;
+      poster(ctx, imgs[i], f.name, f.year, x, y, 438, 540);
+      text(ctx, f.name, x, y + 552, { size: 34, family: SERIF, color: c.ink, width: 438 });
+      const after = f.score === null ? x : starRow(ctx, f.score, x, y + 600, c.accent);
+      if (f.liked) heart(ctx, after === x ? x : after + 14, y + 600, c.accent);
       const seen = f.dates.at(-1);
-      const facts = [f.score === null ? '' : stars(f.score), f.plays > 1 ? `${f.plays} watches` : seen ? prettyDate(seen, false) : '', f.liked ? '♥' : ''];
-      text(ctx, facts.filter(Boolean).join('  '), x, y + 606, { size: 26, color: c.accent, width: 438 });
+      if (seen) {
+        const times = f.plays > 1 ? `, ${f.plays} times` : '';
+        text(ctx, `Watched ${prettyDate(seen, d.stats.scope === 'all')}${times}`, x, y + 642, { size: 26, color: c.ink, width: 438 });
+      }
     });
   },
 };
