@@ -1,8 +1,9 @@
+import markUrl from '../assets/wordmark.png';
 import { MONTHS, prettyDate } from '../lib/dates';
 import { plural, stars, type Personality } from '../lib/narrative';
 import type { ScopedFilm, Stats } from '../lib/stats';
 import { THEMES, type Slot } from './themes';
-import { H, SERIF, W, loadFonts, loadImage, poster, text, type Ctx } from './canvas';
+import { FUNK, H, SERIF, W, loadFonts, loadImage, poster, text, type Ctx } from './canvas';
 
 export interface CardData { stats: Stats; persona: Personality; name: string }
 /** What the viewer changed in the studio: colours, which four films, and replacement artwork. */
@@ -11,6 +12,7 @@ export type Drawing = CardData & Choices;
 export interface Card { id: string; title: string; draw: (ctx: Ctx, d: Drawing) => Promise<void> }
 
 const M = 90;
+let mark: HTMLImageElement | null = null;
 const FULL = W - M * 2;
 
 export const siteLabel = () => {
@@ -20,6 +22,20 @@ export const siteLabel = () => {
   return !h || h === 'localhost' || /^[\d.]+$/.test(h) ? '' : location.host;
 };
 
+/** The wordmark, bottom right, tinted to the theme. */
+function signature(ctx: Ctx, image: HTMLImageElement | null, color: string) {
+  if (!image) return;
+  const tint = document.createElement('canvas');
+  tint.width = 260;
+  tint.height = Math.round((260 * image.height) / image.width);
+  const t = tint.getContext('2d')!;
+  t.drawImage(image, 0, 0, tint.width, tint.height);
+  t.globalCompositeOperation = 'source-in';
+  t.fillStyle = color;
+  t.fillRect(0, 0, tint.width, tint.height);
+  ctx.drawImage(tint, W - M - tint.width, 1722);
+}
+
 /** Ground, a one-line signature and the site. Content stays inside Instagram's safe area. */
 function page(ctx: Ctx, d: Drawing, slot: Slot) {
   const look = (THEMES.find((t) => t.id === d.theme) ?? THEMES[0]).of(slot);
@@ -27,7 +43,8 @@ function page(ctx: Ctx, d: Drawing, slot: Slot) {
   ctx.fillRect(0, 0, W, H);
   const when = d.stats.scope === 'all' ? 'all time' : d.stats.label + (d.stats.coverage.startsWith('Year in progress') ? ' so far' : '');
   text(ctx, `${d.name}, ${when}`, M, 170, { size: 34, color: look.ink, width: FULL });
-  text(ctx, siteLabel() || 'Aftercredits', M, 1724, { size: 28, color: look.ink, width: FULL });
+  text(ctx, siteLabel(), M, 1724, { size: 28, color: look.ink, width: 600 });
+  signature(ctx, mark, look.ink);
   return look;
 }
 
@@ -105,7 +122,7 @@ const personalityCard: Card = {
   title: 'My Film Personality',
   async draw(ctx, d) {
     const c = page(ctx, d, 'personality');
-    let y = head(ctx, d.persona.title, 340, 160, c.ink, 4);
+    let y = text(ctx, d.persona.title, M, 340, { size: 160, family: FUNK, color: c.ink, width: FULL, maxLines: 4, leading: 1.05 });
     for (const why of d.persona.evidence.slice(0, 2)) y = text(ctx, why, M, y + 48, { size: 42, color: c.ink, width: FULL, maxLines: 3, leading: 1.3 });
     const words = ownWords(d.stats);
     if (words) {
@@ -147,7 +164,7 @@ const directorsCard: Card = {
     text(ctx, top.count > 1 ? 'You kept going back to' : 'A director you met', M, 340, { size: 40, color: c.ink, width: FULL });
     const y = head(ctx, top.name, 420, 160, c.accent, 3);
     const share = Math.round((top.count / d.stats.totalFilms) * 100);
-    text(ctx, `${plural(top.count, 'film')}${top.avg === null ? '' : `, ${stars(top.avg)} average`}${share >= 5 ? `, ${share}% of your list` : ''}`, M, y + 64, { size: 40, color: c.ink, width: FULL });
+    text(ctx, `${plural(top.count, 'film')}${top.avg === null ? '' : `, ${stars(top.avg)} average`}${share >= 5 ? `, ${share}% of your list` : ''}`, M, y + 30, { size: 40, color: c.ink, width: FULL });
     films.forEach((f, i) => {
       poster(ctx, imgs[i], f.name, f.year, M + i * 306, 940, 288, 432);
       if (f.score !== null) text(ctx, stars(f.score), M + i * 306, 1384, { size: 28, color: c.ink });
@@ -262,6 +279,7 @@ export function cardsFor(stats: Stats): Card[] {
 
 export async function renderCard(card: Card, data: Drawing): Promise<Blob> {
   await loadFonts();
+  mark ??= await loadImage(markUrl);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;

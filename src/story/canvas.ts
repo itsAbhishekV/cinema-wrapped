@@ -1,13 +1,15 @@
 export const W = 1080;
 export const H = 1920;
-export const SERIF = 'Funk, "Bricolage Grotesque Variable", Georgia, serif';
+export const SERIF = '"Bricolage Grotesque Variable", Georgia, serif';
+/** Only for the personality name; falls back to the headline face without the font. */
+export const FUNK = `Funk, ${SERIF}`;
 export const SANS = '"Instrument Sans Variable", Helvetica, Arial, sans-serif';
 
 export type Ctx = CanvasRenderingContext2D;
 
 export async function loadFonts() {
   await Promise.all(
-    [`400 40px ${SERIF}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`].map((f) =>
+    [`400 40px ${SERIF}`, `700 40px ${FUNK}`, `700 40px ${SERIF}`, `400 40px ${SANS}`, `700 40px ${SANS}`].map((f) =>
       document.fonts.load(f, 'Ag1'),
     ),
   );
@@ -23,7 +25,7 @@ export interface TextStyle {
 }
 
 export function setFont(ctx: Ctx, s: TextStyle, size = s.size) {
-  const weight = s.family === SERIF ? 700 : (s.weight ?? 400);
+  const weight = s.family === SERIF || s.family === FUNK ? 700 : (s.weight ?? 400);
   ctx.font = `${weight} ${size}px ${s.family ?? SANS}`;
   ctx.letterSpacing = `${s.tracking ?? 0}px`;
 }
